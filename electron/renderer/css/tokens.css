@@ -1,0 +1,75 @@
+:root {
+  --brand-grad: linear-gradient(135deg, #4F46E5, #7C3AED, #C026D3);
+  --brand-500: #4F46E5;
+  --brand-600: #7C3AED;
+  --brand-700: #C026D3;
+
+  --text-900: #0F172A;
+  --text-800: #1E293B;
+  --text-700: #334155;
+  --text-600: #475569;
+  --text-500: #64748B;
+  --text-400: #94A3B8;
+
+  --bg-app: #EEF0F5;
+  --bg-app-glow-1: #E6E9FF;
+  --bg-app-glow-2: #F3E8FF;
+  --surface-0: #FFFFFF;
+  --surface-1: #F8F9FB;
+  --surface-2: #FAFBFC;
+  --surface-3: #F1F3F6;
+
+  --border-default: #E1E4EA;
+
+  --success-text: #15803D;
+  --success-bg: #DCFCE7;
+  --warning-text: #92400E;
+  --warning-bg: #FEF3C7;
+  --error-text: #DC2626;
+  --error-bg: #FEE2E2;
+  --info-text: #1D4ED8;
+  --info-bg: #EFF6FF;
+
+  --accent-word: #2B5FD9;
+  --accent-excel: #107C41;
+  --accent-ppt: #C2410C;
+  --accent-pdf: #DC2626;
+  --accent: var(--brand-500);
+
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-doc: 'Source Serif 4', Georgia, serif;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 2px 6px rgba(15, 23, 42, 0.08), 0 12px 24px rgba(15, 23, 42, 0.30);
+  --shadow-lg: 0 3px 10px rgba(15, 23, 42, 0.10), 0 20px 30px rgba(30, 27, 75, 0.40);
+  --shadow-brand: 0 8px 20px rgba(79, 70, 229, 0.70);
+
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+  --radius-pill: 999px;
+}
+
+[data-doctype="word"] { --accent: var(--accent-word); }
+[data-doctype="excel"] { --accent: var(--accent-excel); }
+[data-doctype="ppt"] { --accent: var(--accent-ppt); }
+[data-doctype="pdf"] { --accent: var(--accent-pdf); }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font-ui);
+  color: var(--text-900);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(600px circle at 0% 0%, var(--bg-app-glow-1), transparent 60%),
+    radial-gradient(600px circle at 100% 0%, var(--bg-app-glow-2), transparent 60%);
+  background-attachment: fixed;
+}

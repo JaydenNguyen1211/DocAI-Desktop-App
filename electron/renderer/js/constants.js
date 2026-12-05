@@ -16,6 +16,7 @@ window.DOCAI_CONSTANTS = {
     PREVIEW_OPEN: 'preview.open',
     PREVIEW_PAGE_PATH: 'preview.pagePath',
     PREVIEW_CLOSE: 'preview.close',
+    FOLDER_SCAN: 'folder.scan',
   },
 
   // How many of the most-recently-opened files `app.js`'s pushRecent/
@@ -39,6 +40,11 @@ window.DOCAI_CONSTANTS = {
     '.bmp': 'image', '.gif': 'image', '.webp': 'image',
   },
   FILE_BADGE: { word: 'DOC', excel: 'XLS', ppt: 'PPT', pdf: 'PDF', image: 'IMG' },
+
+  // Folder mode (docai/app/constants.py's FOLDER_BADGE) also recognizes XML
+  // (e-invoices) — files `folder.scan` returns already carry a resolved
+  // `extType`, so only the display badge/accent mapping is needed here.
+  FOLDER_BADGE: { word: 'DOC', excel: 'XLS', ppt: 'PPT', pdf: 'PDF', image: 'IMG', xml: 'XML' },
   OPEN_DIALOG_FILTERS: [
     { name: 'Tài liệu', extensions: ['docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt', 'pdf', 'png', 'jpg', 'jpeg', 'bmp', 'webp'] },
     { name: 'Word', extensions: ['docx', 'doc'] },

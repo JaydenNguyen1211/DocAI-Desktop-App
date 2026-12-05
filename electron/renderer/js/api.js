@@ -56,4 +56,9 @@ window.docaiApi = {
     window.docaiLog.debug('docaiApi.previewClose()');
     return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.PREVIEW_CLOSE, { previewId });
   },
+
+  folderScan(path) {
+    window.docaiLog.debug('docaiApi.folderScan()');
+    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.FOLDER_SCAN, { path });
+  },
 };

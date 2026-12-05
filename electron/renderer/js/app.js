@@ -18,6 +18,14 @@
     onNewChat: resetToEmptyState,
     onFileSelected: (path) => openFile(path, window.DOCAI_CONSTANTS.fileTypeFor(path)),
     onRecentDeleted: removeRecent,
+    onOpenFolder: openFolder,
+    onChangeFolder: openFolder,
+    onFolderFileRemoved: (path) => {
+      // Mirrors main_window.py's _on_folder_file_removed: only drops it from
+      // the in-memory reference list, the file on disk is untouched.
+      log.debug('onFolderFileRemoved()', { path });
+      window.docaiState.folderFiles = window.docaiState.folderFiles.filter((f) => f.path !== path);
+    },
   });
   const emptyState = createEmptyState({ onSend: sendFromEmptyState, onAttach: attachFile });
 
@@ -145,6 +153,42 @@
     chatPanel.addMessage('assistant', S.App.openedFile(fileName));
     await previewPanel.open(path, fileType, fileName);
     await pushRecent(path);
+  }
+
+  // ── Folder mode — open/re-open a working folder, scan it, then chat is
+  // ready right away (docai/app/ui/main_window.py's _open_folder /
+  // _on_folder_scan_done, via rpc `folder.scan` instead of folder_scan.py's
+  // QThread — see docai/rpc_server.py's `_h_folder_scan` for why there's no
+  // live per-file progress count here, just an indeterminate "scanning"
+  // state for the one request's duration). ─────────────────────────────────
+  async function openFolder() {
+    log.debug('openFolder()');
+    const path = await window.docai.openDirectory();
+    if (!path) return;
+
+    sidebar.showFolderScanning(path);
+    let files = [];
+    let counts = {};
+    try {
+      const result = await window.docaiApi.folderScan(path);
+      files = result.files || [];
+      counts = result.counts || {};
+    } catch (err) {
+      log.error('openFolder: folder.scan failed', { message: err.message });
+      alert(S.Common.errorPrefix(err.message));
+      sidebar.showFolderEmpty();
+      return;
+    }
+
+    const folderName = window.DOCAI_CONSTANTS.baseName(path.replace(/[\\/]+$/, '')) || path;
+    sidebar.showFolderReady(folderName, files, counts);
+    window.docaiState.setFolder(path, files);
+
+    window.docaiState.setCurrentFile(null, null);
+    delete document.body.dataset.doctype;
+    if (previewPanel) previewPanel.close();
+    showChatOnly();
+    chatPanel.addMessage('assistant', S.App.folderOpened(folderName, files.length));
   }
 
   async function sendFromEmptyState(text) {

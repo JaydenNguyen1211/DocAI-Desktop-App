@@ -1,0 +1,70 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--surface-0);
+  border-bottom: 1px solid var(--border-default);
+  flex-shrink: 0;
+}
+
+.topbar .logo {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-grad);
+  flex-shrink: 0;
+}
+
+.topbar .title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-900);
+}
+
+.layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+}
+
+.workspace {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace > .chat-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.workspace.split .chat-panel {
+  flex: none;
+  width: 420px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border-default);
+}
+
+.workspace.split .preview-panel {
+  flex: 1;
+  min-width: 0;
+}

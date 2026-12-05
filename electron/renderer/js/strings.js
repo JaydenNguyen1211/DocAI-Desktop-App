@@ -16,6 +16,9 @@ window.DOCAI_STRINGS = {
     openedFile(name) {
       return `Đã mở «${name}». Bạn có thể hỏi hoặc yêu cầu chỉnh sửa.`;
     },
+    folderOpened(name, count) {
+      return `Đã mở thư mục «${name}» — ${count} file`;
+    },
   },
 
   Common: {
@@ -34,10 +37,17 @@ window.DOCAI_STRINGS = {
     NEW_CHAT: 'Trò chuyện mới',
     RECENT_LABEL: 'GẦN ĐÂY',
     RECENT_EMPTY: 'Chưa có cuộc nào',
-    FOLDER_PLACEHOLDER_HINT: 'Chế độ thư mục sắp có trên phiên bản Electron.',
+    OPEN_FOLDER_BTN: 'Mở thư mục làm việc',
+    FOLDER_EMPTY_HINT: 'Chưa mở thư mục nào.\nMở một thư mục rồi nói chuyện với AI về các file trong đó.',
+    SCANNING: 'Đang quét thư mục…',
+    CHANGE: 'Đổi',
+    FILTER_ALL: 'Tất cả',
     PLAN_HINT: 'tác vụ AI còn lại tháng này',
     planLabel(plan) {
       return `Gói ${plan}`;
+    },
+    folderFileCount(count) {
+      return `${count} file`;
     },
   },
 

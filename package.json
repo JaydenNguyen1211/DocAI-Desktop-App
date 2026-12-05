@@ -1,0 +1,14 @@
+{
+  "name": "mazentas-ai-workspace",
+  "productName": "Mazentas AI Workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI workspace for Word/Excel/PowerPoint/PDF document processing",
+  "main": "electron/main/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.4.11"
+  }
+}
