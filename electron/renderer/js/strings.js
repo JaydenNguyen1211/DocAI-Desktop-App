@@ -77,4 +77,14 @@ window.DOCAI_STRINGS = {
     STARTING: 'Đang khởi động…',
     BACKEND_UNREACHABLE: 'Không thể kết nối tới tiến trình xử lý.',
   },
+
+  Toast: {
+    CACHE_HIT: 'Cache HIT',
+    CACHE_NEW: 'Cache mới ghi',
+    CACHE_NONE: 'Không dùng cache',
+    usage(headline, read, created, fresh) {
+      const fmt = (n) => n.toLocaleString('vi-VN');
+      return `${headline} — đọc: ${fmt(read)} · ghi: ${fmt(created)} · mới: ${fmt(fresh)} token`;
+    },
+  },
 };

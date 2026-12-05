@@ -23,6 +23,14 @@ window.DOCAI_CONSTANTS = {
   // removeRecent keep in `config.recent_files`.
   RECENT_FILES_LIMIT: 10,
 
+  // account.me/chat.send's `plan` field — named once instead of comparing
+  // against the raw string at every call site (state.js's planLabel()).
+  PLAN: { PRO: 'pro', FREE: 'free' },
+
+  // How long components/toast.js's cache-usage banner stays visible before
+  // auto-hiding.
+  TOAST_AUTO_HIDE_MS: 4000,
+
   // Splash screen's backend-readiness poll (views/splash.js).
   BACKEND_POLL_MAX_ATTEMPTS: 20,
   BACKEND_POLL_DELAY_MS: 250,

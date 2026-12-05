@@ -28,12 +28,13 @@
     },
   });
   const emptyState = createEmptyState({ onSend: sendFromEmptyState, onAttach: attachFile });
+  const cacheToast = createCacheToast();
 
   let chatPanel = null;
   let previewPanel = null;
 
   layout.append(sidebar.el, workspace);
-  root.append(topbar, layout);
+  root.append(topbar, layout, cacheToast.el);
   showEmptyState();
   loadSidebarData();
 
@@ -49,7 +50,9 @@
     }
     try {
       const me = await window.docaiApi.accountMe();
-      sidebar.setPlan(me.plan === 'pro' ? 'Pro' : 'Free', me.quota_remaining, me.quota_limit);
+      window.docaiState.plan = me.plan || window.DOCAI_CONSTANTS.PLAN.FREE;
+      window.docaiState.quotaLimit = me.quota_limit;
+      sidebar.setPlan(window.docaiState.planLabel(), me.quota_remaining, me.quota_limit);
     } catch (err) {
       // Stays silent on network/auth errors, same as the Qt app.
       log.debug('loadSidebarData: account.me unavailable', { message: err.message });
@@ -223,6 +226,14 @@
       pendingMsg.remove();
       chatPanel.addMessage('assistant', result.text);
       window.docaiState.pushHistory('assistant', result.text);
+
+      // Mirrors main_window.py's _on_chat_result: refresh the quota label
+      // from the server's response, then flash the prompt-cache usage toast.
+      if (result.quota_remaining !== undefined && result.quota_remaining !== null) {
+        window.docaiState.plan = result.plan || window.docaiState.plan;
+        sidebar.setPlan(window.docaiState.planLabel(), result.quota_remaining, window.docaiState.quotaLimit);
+      }
+      cacheToast.showUsage(result.usage);
     } catch (err) {
       log.error('sendMessage: chat.send failed', { message: err.message });
       pendingMsg.remove();
