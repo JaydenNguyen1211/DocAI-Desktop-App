@@ -15,6 +15,26 @@ window.docaiApi = {
     return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_IS_LOGGED_IN, {});
   },
 
+  accountLogin(email, password) {
+    window.docaiLog.debug('docaiApi.accountLogin()');
+    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_LOGIN, { email, password });
+  },
+
+  accountSignup(email, password) {
+    window.docaiLog.debug('docaiApi.accountSignup()');
+    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_SIGNUP, { email, password });
+  },
+
+  accountIsConfigured() {
+    window.docaiLog.debug('docaiApi.accountIsConfigured()');
+    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_IS_CONFIGURED, {});
+  },
+
+  accountDetectOfficeEngine() {
+    window.docaiLog.debug('docaiApi.accountDetectOfficeEngine()');
+    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_DETECT_OFFICE_ENGINE, {});
+  },
+
   accountMe() {
     window.docaiLog.debug('docaiApi.accountMe()');
     return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_ME, {});

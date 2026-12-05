@@ -45,9 +45,10 @@ from .logging_config import get_logger, setup_logging
 setup_logging(console=False)
 logger = get_logger(__name__)
 
-from .account import api_client
+from .account import api_client, office_engine
 from .account.api_client import ApiError
 from .account.config import load_config, save_config
+from .account.server_config import is_configured
 from .app import controller
 from .app.constants import FOLDER_EXT_MAP
 from .pipeline.editing import EditError, apply_edits, check_editable, document_outline
@@ -174,6 +175,8 @@ _METHODS: dict[str, Handler] = {
     "account.updateBusiness": lambda params: api_client.update_business(params["business"]),
     "account.loadConfig": lambda params: load_config(),
     "account.saveConfig": lambda params: save_config(params["data"]),
+    "account.isConfigured": lambda params: is_configured(),
+    "account.detectOfficeEngine": lambda params: office_engine.detect_and_save(),
 
     "chat.send": lambda params: api_client.chat(
         params["message"], params.get("fileName", ""), params.get("fileType", ""),

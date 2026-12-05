@@ -4,51 +4,42 @@
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file:; script-src 'self';" />
-  <title>Mazentas AI Workspace</title>
+  <title></title>
   <link rel="stylesheet" href="css/tokens.css" />
-  <style>
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-    }
-    .card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 40px 56px;
-      background: var(--surface-0);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-    }
-    .logo {
-      width: 56px;
-      height: 56px;
-      border-radius: var(--radius-md);
-      background: var(--brand-grad);
-      box-shadow: var(--shadow-brand);
-    }
-    .title {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-900);
-    }
-    .status {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-500);
-    }
-    .status.error { color: var(--error-text); }
-  </style>
+  <link rel="stylesheet" href="css/components/splash.css" />
 </head>
 <body>
-  <div class="card">
+  <div class="card" id="loadingCard">
     <div class="logo"></div>
-    <div class="title">Mazentas AI Workspace</div>
+    <div class="title" id="appTitle"></div>
     <div class="status" id="status"></div>
   </div>
+
+  <form class="auth-card" id="authCard" novalidate>
+    <div class="logo"></div>
+    <div>
+      <div class="heading" id="authHeading"></div>
+      <div class="sub" id="authSub"></div>
+    </div>
+    <div class="fld">
+      <label id="emailLabel"></label>
+      <input type="email" id="emailInput" autocomplete="username" />
+    </div>
+    <div class="fld">
+      <label id="passwordLabel"></label>
+      <input type="password" id="passwordInput" autocomplete="current-password" />
+    </div>
+    <div class="auth-error" id="authError">
+      <span id="authErrorText"></span>
+    </div>
+    <button type="submit" class="submit-btn" id="submitBtn"></button>
+    <div class="switch-row">
+      <span id="switchHint"></span>
+      <button type="button" id="switchBtn"></button>
+    </div>
+    <div class="office-status" id="officeStatus"></div>
+  </form>
+
   <script src="js/strings.js"></script>
   <script src="js/constants.js"></script>
   <script src="js/logger.js"></script>

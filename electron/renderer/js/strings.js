@@ -76,6 +76,33 @@ window.DOCAI_STRINGS = {
   Splash: {
     STARTING: 'Đang khởi động…',
     BACKEND_UNREACHABLE: 'Không thể kết nối tới tiến trình xử lý.',
+
+    // Login/signup form (docai/app/ui/splash.py's SplashWindow) and the
+    // Office-engine detection status line shown underneath it.
+    // Document/window title is composed from App.APP_NAME + LOGIN below
+    // (views/splash.js) rather than duplicating the app name here.
+    // Per-mode card subtitle — cosmetic copy from the design
+    // (project/DocAI UI v4 - Electron.dc.html's E1 login/signup cards),
+    // not present in docai/strings.py since splash.py's window header never
+    // changed text between modes.
+    LOGIN_SUB: 'Chào mừng bạn quay lại.',
+    SIGNUP_SUB: 'Một tài khoản cho một người dùng.',
+    EMAIL_LABEL: 'Email',
+    EMAIL_PLACEHOLDER: 'ban@congty.vn',
+    PASSWORD_LABEL: 'Mật khẩu',
+    PASSWORD_PLACEHOLDER: 'Tối thiểu 6 ký tự',
+    LOGIN: 'Đăng nhập',
+    SIGNUP: 'Đăng ký',
+    NO_ACCOUNT_HINT: 'Chưa có tài khoản?',
+    HAS_ACCOUNT_HINT: 'Đã có tài khoản?',
+    CHECKING_OFFICE: 'Đang kiểm tra phần mềm Office…',
+    LOGGING_IN: 'Đang đăng nhập…',
+    SIGNING_UP: 'Đang đăng ký…',
+    SERVER_NOT_CONFIGURED:
+      'Chưa cấu hình server: điền FIREBASE_API_KEY và API_BASE_URL '
+      + 'trong server_config.py (hoặc config.json).',
+    INVALID_EMAIL: 'Email không hợp lệ.',
+    PASSWORD_TOO_SHORT: 'Mật khẩu cần tối thiểu 6 ký tự.',
   },
 
   Toast: {

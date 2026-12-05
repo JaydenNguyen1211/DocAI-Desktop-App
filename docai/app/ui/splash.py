@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
     QWidget, QFrame, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
 )
 
-from ...account import api_client
+from ...account import api_client, office_engine
 from ...account.server_config import is_configured
 from ..constants import APP_NAME, APP_TAGLINE
 from ..thread_worker import CallWorker
@@ -18,55 +18,14 @@ logger = get_logger(__name__)
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
-
-@log_call
-def detect_ms_word() -> bool:
-    """Check whether Word COM is registered on this machine (reads the
-    registry, only meaningful on Windows)."""
-    try:
-        import winreg
-        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "Word.Application"))
-        return True
-    except (OSError, ImportError):
-        return False
-
-
-@log_call
-def detect_office_engine() -> tuple[str, str]:
-    """Detect the right Office engine for the current platform.
-
-    Returns (engine_key, status_message).
-    engine_key: "word_com" | "word_mac" | "libreoffice" | "none"
-    """
-    import sys
-    if sys.platform == "win32":
-        if detect_ms_word():
-            return "word_com", S.WORD_FOUND
-        from ...modules.common._soffice import _find_soffice
-        try:
-            _find_soffice()
-            return "libreoffice", S.WORD_NOT_FOUND_LIBREOFFICE
-        except Exception:
-            return "none", S.WORD_NOT_FOUND_NONE
-
-    if sys.platform == "darwin":
-        from ...modules.common._msoffice_mac import is_available
-        from ...modules.common._soffice import _find_soffice, SofficeError
-        if is_available("word"):
-            return "word_mac", S.OFFICE_MAC_FOUND
-        try:
-            _find_soffice()
-            return "libreoffice", S.OFFICE_MAC_NOT_FOUND_LIBREOFFICE
-        except SofficeError:
-            return "none", S.OFFICE_MAC_NOT_FOUND_NONE
-
-    # Linux
-    from ...modules.common._soffice import _find_soffice, SofficeError
-    try:
-        _find_soffice()
-        return "libreoffice", S.LIBREOFFICE_LINUX
-    except SofficeError:
-        return "none", S.LIBREOFFICE_LINUX_NOT_FOUND
+# Office-engine detection (Word COM / Office for Mac / LibreOffice lookup) is
+# pure backend/environment logic, not UI — it now lives in
+# `docai.account.office_engine` (also used by the Electron splash screen's
+# `account.detectOfficeEngine` RPC handler) so both front ends share one
+# implementation. Re-exported here for backward compatibility with any other
+# code still importing these two names from this module.
+detect_ms_word = office_engine.detect_ms_word
+detect_office_engine = office_engine.detect_office_engine
 
 
 class SplashWindow(QWidget):
@@ -183,11 +142,7 @@ class SplashWindow(QWidget):
 
     @log_call
     def _check_word(self):
-        engine, msg = detect_office_engine()
-        from ...account.config import load_config, save_config
-        cfg = load_config()
-        cfg["office_engine"] = engine
-        save_config(cfg)
+        msg = office_engine.detect_and_save()
         self.status_lbl.setText(msg)
 
     # ── Log in / Sign up ─────────────────────────────────────────────────────

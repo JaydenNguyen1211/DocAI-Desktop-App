@@ -8,9 +8,13 @@ window.DOCAI_CONSTANTS = {
   RPC_METHODS: {
     SYSTEM_PING: 'system.ping',
     ACCOUNT_IS_LOGGED_IN: 'account.isLoggedIn',
+    ACCOUNT_LOGIN: 'account.login',
+    ACCOUNT_SIGNUP: 'account.signup',
     ACCOUNT_ME: 'account.me',
     ACCOUNT_LOAD_CONFIG: 'account.loadConfig',
     ACCOUNT_SAVE_CONFIG: 'account.saveConfig',
+    ACCOUNT_IS_CONFIGURED: 'account.isConfigured',
+    ACCOUNT_DETECT_OFFICE_ENGINE: 'account.detectOfficeEngine',
     CHAT_SEND: 'chat.send',
     CHAT_BUILD_ATTACHMENT: 'chat.buildAttachment',
     PREVIEW_OPEN: 'preview.open',
