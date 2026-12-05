@@ -1,0 +1,76 @@
+// Mirrors docai/app/constants.py EXT_MAP — keep in sync if the Python side changes.
+window.DOCAI_CONSTANTS = {
+  // JSON-RPC method names sent over the single `rpc` IPC channel (see
+  // `docai/rpc_server.py`'s handler table) — named once here instead of
+  // repeating the string literal at every `window.docai.rpc(...)` call
+  // site (`app.js`'s sidebar-data calls alone used 'account.loadConfig'
+  // four times before this).
+  RPC_METHODS: {
+    SYSTEM_PING: 'system.ping',
+    ACCOUNT_IS_LOGGED_IN: 'account.isLoggedIn',
+    ACCOUNT_ME: 'account.me',
+    ACCOUNT_LOAD_CONFIG: 'account.loadConfig',
+    ACCOUNT_SAVE_CONFIG: 'account.saveConfig',
+    CHAT_SEND: 'chat.send',
+    CHAT_BUILD_ATTACHMENT: 'chat.buildAttachment',
+    PREVIEW_OPEN: 'preview.open',
+    PREVIEW_PAGE_PATH: 'preview.pagePath',
+    PREVIEW_CLOSE: 'preview.close',
+    FOLDER_SCAN: 'folder.scan',
+  },
+
+  // How many of the most-recently-opened files `app.js`'s pushRecent/
+  // removeRecent keep in `config.recent_files`.
+  RECENT_FILES_LIMIT: 10,
+
+  // account.me/chat.send's `plan` field — named once instead of comparing
+  // against the raw string at every call site (state.js's planLabel()).
+  PLAN: { PRO: 'pro', FREE: 'free' },
+
+  // How long components/toast.js's cache-usage banner stays visible before
+  // auto-hiding.
+  TOAST_AUTO_HIDE_MS: 4000,
+
+  // Splash screen's backend-readiness poll (views/splash.js).
+  BACKEND_POLL_MAX_ATTEMPTS: 20,
+  BACKEND_POLL_DELAY_MS: 250,
+
+  // How far outside the viewport (in px) the preview panel's
+  // IntersectionObserver starts loading a page's image.
+  PREVIEW_PRELOAD_MARGIN_PX: 400,
+
+  EXT_MAP: {
+    '.docx': 'word', '.doc': 'word',
+    '.xlsx': 'excel', '.xls': 'excel',
+    '.pptx': 'ppt', '.ppt': 'ppt',
+    '.pdf': 'pdf',
+    '.png': 'image', '.jpg': 'image', '.jpeg': 'image',
+    '.bmp': 'image', '.gif': 'image', '.webp': 'image',
+  },
+  FILE_BADGE: { word: 'DOC', excel: 'XLS', ppt: 'PPT', pdf: 'PDF', image: 'IMG' },
+
+  // Folder mode (docai/app/constants.py's FOLDER_BADGE) also recognizes XML
+  // (e-invoices) — files `folder.scan` returns already carry a resolved
+  // `extType`, so only the display badge/accent mapping is needed here.
+  FOLDER_BADGE: { word: 'DOC', excel: 'XLS', ppt: 'PPT', pdf: 'PDF', image: 'IMG', xml: 'XML' },
+  OPEN_DIALOG_FILTERS: [
+    { name: 'Tài liệu', extensions: ['docx', 'doc', 'xlsx', 'xls', 'pptx', 'ppt', 'pdf', 'png', 'jpg', 'jpeg', 'bmp', 'webp'] },
+    { name: 'Word', extensions: ['docx', 'doc'] },
+    { name: 'Excel', extensions: ['xlsx', 'xls'] },
+    { name: 'PowerPoint', extensions: ['pptx', 'ppt'] },
+    { name: 'PDF', extensions: ['pdf'] },
+    { name: 'Ảnh', extensions: ['png', 'jpg', 'jpeg', 'bmp', 'webp'] },
+  ],
+
+  fileTypeFor(filePath) {
+    window.docaiLog.debug('DOCAI_CONSTANTS.fileTypeFor()', { filePath });
+    const idx = filePath.lastIndexOf('.');
+    if (idx === -1) return null;
+    return window.DOCAI_CONSTANTS.EXT_MAP[filePath.slice(idx).toLowerCase()] || null;
+  },
+
+  baseName(filePath) {
+    window.docaiLog.debug('DOCAI_CONSTANTS.baseName()', { filePath });
+    return filePath.split(/[\\/]/).pop();
+  },
+};

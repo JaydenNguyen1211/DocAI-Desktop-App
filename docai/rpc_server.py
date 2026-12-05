@@ -1,0 +1,254 @@
+"""IPC entry point for the Electron UI — replaces the PySide6 event loop.
+
+Protocol: newline-delimited JSON on stdio (one JSON object per line).
+
+    Request:  {"id": "...", "method": "namespace.action", "params": {...}}
+    Response: {"id": "...", "result": ...}
+           or {"id": "...", "error": {"message": "...", "code": "..."}}
+
+Every request line read from stdin is dispatched to its own thread so a slow
+call (e.g. `chat.send`, which can take up to five minutes) never blocks
+reading/answering other requests that arrive while it's in flight. stdout is
+the only IPC channel, so nothing else may write to it — logging goes to the
+rotating log files (see `logging_config.py`) and never to the console here.
+
+Run as: ``python -m docai.rpc_server``
+"""
+from __future__ import annotations
+
+import dataclasses
+import enum
+import json
+import os
+import sys
+import threading
+import uuid
+from pathlib import Path
+from typing import Any, Callable
+
+# Requests/responses carry Vietnamese text. On Windows, stdio otherwise
+# defaults to the console codepage (cp1252), which can't encode it — a
+# response containing e.g. "lỗi" would raise UnicodeEncodeError mid-write,
+# crashing that request's thread before the response is sent and leaving
+# the Electron side's promise for it pending forever. Must happen before
+# anything reads/writes either stream.
+for _stream in (sys.stdin, sys.stdout):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
+from .logging_config import get_logger, setup_logging
+
+# `setup_logging(console=False)` — this process's stdout is the IPC channel;
+# a console log handler would interleave plain-text log lines into it and
+# break every response's framing. Safe to call before any other import below
+# raises (idempotent; subsequent calls elsewhere in this process are no-ops).
+setup_logging(console=False)
+logger = get_logger(__name__)
+
+from .account import api_client
+from .account.api_client import ApiError
+from .account.config import load_config, save_config
+from .app import controller
+from .app.constants import FOLDER_EXT_MAP
+from .pipeline.editing import EditError, apply_edits, check_editable, document_outline
+from .modules.excel.render import excel_page_source
+from .modules.image.render import image_page_source
+from .modules.pdf.render import pdf_page_source
+from .modules.pptx.render import ppt_page_source
+from .modules.word.render import word_page_source
+
+Handler = Callable[[dict], Any]
+
+
+# ── JSON serialization ───────────────────────────────────────────────────────
+
+def _json_default(obj: Any) -> Any:
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        return dataclasses.asdict(obj)
+    if isinstance(obj, enum.Enum):
+        return obj.value
+    if isinstance(obj, Path):
+        return str(obj)
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
+def _error_envelope(exc: Exception) -> dict:
+    if isinstance(exc, ApiError):
+        return {"message": exc.message, "code": exc.code or exc.__class__.__name__}
+    if isinstance(exc, EditError):
+        return {"message": str(exc), "code": "EDIT_ERROR"}
+    return {"message": str(exc) or exc.__class__.__name__, "code": "INTERNAL_ERROR"}
+
+
+# ── Preview sessions — a page source (LazyPdfSource/EagerPageSource) keeps
+# on-disk PNG cache state between `preview.pagePath` calls, so it has to live
+# somewhere between requests; keyed by an opaque id the renderer holds. ──────
+
+_PREVIEW_FACTORIES: dict[str, Callable[[str], Any]] = {
+    "word": word_page_source,
+    "excel": excel_page_source,
+    "pdf": pdf_page_source,
+    "image": image_page_source,
+    "ppt": ppt_page_source,
+}
+_preview_sessions: dict[str, Any] = {}
+_preview_lock = threading.Lock()
+
+
+def _h_preview_open(params: dict) -> dict:
+    path = params["path"]
+    file_type = params["fileType"]
+    factory = _PREVIEW_FACTORIES.get(file_type)
+    if factory is None:
+        raise ValueError(f"No preview renderer for file type: {file_type}")
+    source = factory(path)
+    preview_id = uuid.uuid4().hex
+    with _preview_lock:
+        _preview_sessions[preview_id] = source
+    return {"previewId": preview_id, "pageCount": source.page_count}
+
+
+def _h_preview_page_path(params: dict) -> dict:
+    with _preview_lock:
+        source = _preview_sessions.get(params["previewId"])
+    if source is None:
+        raise ValueError(f"Unknown previewId: {params['previewId']}")
+    return {"path": source.png_path(params["index"])}
+
+
+def _h_preview_close(params: dict) -> None:
+    with _preview_lock:
+        source = _preview_sessions.pop(params["previewId"], None)
+    if source is not None:
+        source.close()
+
+
+# ── Folder mode — recursively list supported files under a root, grouped by
+# top-level subfolder. Replaces `app/ui/folder_scan.py`'s `FolderScanWorker`
+# (a `QThread`): this request/response bridge has no channel for its
+# per-file `progress` signal, so the renderer just shows an indeterminate
+# "scanning" state for the one `folder.scan` call's duration instead of a
+# live counter. ──────────────────────────────────────────────────────────────
+
+def _h_folder_scan(params: dict) -> dict:
+    root = Path(params["path"])
+    try:
+        all_paths: list[Path] = []
+        for dirpath, dirnames, filenames in os.walk(root):
+            # Skip DocAI's internal trash folder (see
+            # `modules.common.folder_ops.delete_file_with_undo`) — a file
+            # that was just "deleted" (undoable) shouldn't show up again as
+            # if it were a real file.
+            dirnames[:] = [d for d in dirnames if d != ".docai_trash"]
+            all_paths.extend(Path(dirpath) / fn for fn in filenames)
+    except OSError:
+        logger.exception("Failed to walk folder tree at %s — reporting 0 files.", root)
+        all_paths = []
+
+    files: list[dict] = []
+    counts: dict[str, int] = {}
+    for path in all_paths:
+        ext_type = FOLDER_EXT_MAP.get(path.suffix.lower())
+        if ext_type is None:
+            continue
+        try:
+            rel_parts = path.relative_to(root).parts
+        except ValueError:
+            rel_parts = (path.name,)
+        group = rel_parts[0] if len(rel_parts) > 1 else ""
+        files.append({"path": str(path), "name": path.name, "group": group, "extType": ext_type})
+        counts[ext_type] = counts.get(ext_type, 0) + 1
+    return {"files": files, "counts": counts}
+
+
+# ── Method table ──────────────────────────────────────────────────────────────
+
+_METHODS: dict[str, Handler] = {
+    "system.ping": lambda params: "pong",
+
+    "account.isLoggedIn": lambda params: api_client.is_logged_in(),
+    "account.login": lambda params: api_client.login(params["email"], params["password"]),
+    "account.signup": lambda params: api_client.signup(params["email"], params["password"]),
+    "account.me": lambda params: api_client.me(),
+    "account.logout": lambda params: api_client.logout(),
+    "account.updateBusiness": lambda params: api_client.update_business(params["business"]),
+    "account.loadConfig": lambda params: load_config(),
+    "account.saveConfig": lambda params: save_config(params["data"]),
+
+    "chat.send": lambda params: api_client.chat(
+        params["message"], params.get("fileName", ""), params.get("fileType", ""),
+        params.get("business"), params.get("history"), params.get("attachment"),
+    ),
+    "chat.buildAttachment": lambda params: controller.build_attachment(
+        params["path"], params["fileType"]),
+
+    "edit.checkEditable": lambda params: check_editable(params["path"], params.get("fileType")),
+    "edit.documentOutline": lambda params: document_outline(params["path"], params.get("fileType")),
+    "edit.requestEdit": lambda params: controller.request_edit(
+        params["text"], params["path"], params["fileType"], params.get("history") or []),
+
+    "preview.open": _h_preview_open,
+    "preview.pagePath": _h_preview_page_path,
+    "preview.close": _h_preview_close,
+
+    "folder.scan": _h_folder_scan,
+}
+
+
+# ── Request loop ──────────────────────────────────────────────────────────────
+
+_stdout_lock = threading.Lock()
+
+
+def _write_response(response: dict) -> None:
+    line = json.dumps(response, default=_json_default, ensure_ascii=False)
+    with _stdout_lock:
+        sys.stdout.write(line + "\n")
+        sys.stdout.flush()
+
+
+def _handle_request(raw_line: str) -> None:
+    try:
+        request = json.loads(raw_line)
+    except Exception:
+        logger.exception("Malformed JSON on stdin: %r", raw_line)
+        return
+
+    req_id = request.get("id")
+    method = request.get("method")
+    params = request.get("params") or {}
+
+    try:
+        handler = _METHODS.get(method)
+        if handler is None:
+            raise ValueError(f"Unknown method: {method}")
+        result = handler(params)
+        _write_response({"id": req_id, "result": result})
+    except Exception as exc:
+        logger.exception("RPC method %r failed", method)
+        _write_response({"id": req_id, "error": _error_envelope(exc)})
+
+
+def run() -> None:
+    logger.info("RPC server starting — Python %s, platform=%s",
+                sys.version.split()[0], sys.platform)
+    # Not daemon threads, and explicitly joined below: stdin closing (parent
+    # shutting down) must not kill a request mid-flight and silently drop its
+    # response — the parent process is expected to wait for this process to
+    # exit on its own after it stops writing to stdin.
+    in_flight: list[threading.Thread] = []
+    for raw_line in sys.stdin:
+        raw_line = raw_line.strip()
+        if not raw_line:
+            continue
+        thread = threading.Thread(target=_handle_request, args=(raw_line,))
+        in_flight.append(thread)
+        thread.start()
+    logger.info("stdin closed — waiting for %d in-flight request(s)", len(in_flight))
+    for thread in in_flight:
+        thread.join()
+    logger.info("RPC server exiting")
+
+
+if __name__ == "__main__":
+    run()
