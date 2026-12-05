@@ -105,6 +105,14 @@ window.DOCAI_STRINGS = {
     PASSWORD_TOO_SHORT: 'Mật khẩu cần tối thiểu 6 ký tự.',
   },
 
+  // `js/save-output.js`'s native "Save file" dialog, replacing
+  // `docai/app/ui/save_output.py`'s `save_staged_file` (there's no dedicated
+  // design screen for this step — it's the OS's standard save dialog, same
+  // as the Python version).
+  SaveOutput: {
+    DIALOG_TITLE: 'Lưu file',
+  },
+
   Toast: {
     CACHE_HIT: 'Cache HIT',
     CACHE_NEW: 'Cache mới ghi',

@@ -21,6 +21,7 @@ window.DOCAI_CONSTANTS = {
     PREVIEW_PAGE_PATH: 'preview.pagePath',
     PREVIEW_CLOSE: 'preview.close',
     FOLDER_SCAN: 'folder.scan',
+    FILE_COPY: 'file.copy',
   },
 
   // How many of the most-recently-opened files `app.js`'s pushRecent/
@@ -66,6 +67,18 @@ window.DOCAI_CONSTANTS = {
     { name: 'Ảnh', extensions: ['png', 'jpg', 'jpeg', 'bmp', 'webp'] },
   ],
 
+  // `js/save-output.js`'s native "Save file" dialog — mirrors
+  // `docai/app/ui/save_output.py`'s `_FILTER_BY_EXT` (one filter matching the
+  // staged file's own extension, falling back to "all files" for anything
+  // else), keyed by extension the way that dict is.
+  SAVE_DIALOG_FILTERS: {
+    '.docx': [{ name: 'Word', extensions: ['docx'] }],
+    '.xlsx': [{ name: 'Excel', extensions: ['xlsx'] }],
+    '.pdf': [{ name: 'PDF', extensions: ['pdf'] }],
+    '.pptx': [{ name: 'PowerPoint', extensions: ['pptx'] }],
+  },
+  SAVE_DIALOG_FILTER_ALL: [{ name: 'Tất cả file', extensions: ['*'] }],
+
   fileTypeFor(filePath) {
     window.docaiLog.debug('DOCAI_CONSTANTS.fileTypeFor()', { filePath });
     const idx = filePath.lastIndexOf('.');
@@ -76,5 +89,11 @@ window.DOCAI_CONSTANTS = {
   baseName(filePath) {
     window.docaiLog.debug('DOCAI_CONSTANTS.baseName()', { filePath });
     return filePath.split(/[\\/]/).pop();
+  },
+
+  extOf(filePath) {
+    window.docaiLog.debug('DOCAI_CONSTANTS.extOf()', { filePath });
+    const idx = filePath.lastIndexOf('.');
+    return idx === -1 ? '' : filePath.slice(idx).toLowerCase();
   },
 };

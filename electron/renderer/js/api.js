@@ -81,4 +81,9 @@ window.docaiApi = {
     window.docaiLog.debug('docaiApi.folderScan()');
     return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.FOLDER_SCAN, { path });
   },
+
+  fileCopy(src, dest) {
+    window.docaiLog.debug('docaiApi.fileCopy()');
+    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.FILE_COPY, { src, dest });
+  },
 };

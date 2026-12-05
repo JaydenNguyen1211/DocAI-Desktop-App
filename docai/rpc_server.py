@@ -20,6 +20,7 @@ import dataclasses
 import enum
 import json
 import os
+import shutil
 import sys
 import threading
 import uuid
@@ -162,6 +163,24 @@ def _h_folder_scan(params: dict) -> dict:
     return {"files": files, "counts": counts}
 
 
+# ── File save — copies a staged output file (see
+# `modules.common.doc_set.process_document_set`'s temp staging folder) to the
+# real location the user picked in the native save dialog. Replaces
+# `app/ui/save_output.py`'s `save_staged_file`: the Electron side owns the
+# native QFileDialog-equivalent (`native.saveFile`, already used elsewhere)
+# and only calls this for the actual byte copy. ─────────────────────────────
+
+def _h_file_copy(params: dict) -> dict:
+    src = params["src"]
+    dest = params["dest"]
+    try:
+        shutil.copyfile(src, dest)
+    except OSError:
+        logger.exception("Failed to copy file %s -> %s", src, dest)
+        raise
+    return {"path": dest}
+
+
 # ── Method table ──────────────────────────────────────────────────────────────
 
 _METHODS: dict[str, Handler] = {
@@ -195,6 +214,8 @@ _METHODS: dict[str, Handler] = {
     "preview.close": _h_preview_close,
 
     "folder.scan": _h_folder_scan,
+
+    "file.copy": _h_file_copy,
 }
 
 

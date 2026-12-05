@@ -52,6 +52,7 @@ function registerNativeHandlers(ipcMain, getWindow) {
     logger.debug('native.saveFile', { defaultPath: options.defaultPath });
     try {
       const result = await dialog.showSaveDialog(getWindow(), {
+        title: options.title,
         defaultPath: options.defaultPath,
         filters: options.filters,
       });
