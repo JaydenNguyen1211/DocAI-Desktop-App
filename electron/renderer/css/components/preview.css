@@ -26,6 +26,7 @@
 }
 
 .preview-panel .preview-header .name {
+  min-width: 0;
   font-size: 13px;
   color: var(--text-800);
   overflow: hidden;
@@ -33,24 +34,100 @@
   white-space: nowrap;
 }
 
-/* preview.py's convertBtn — pushed to the right end of the header. */
-.preview-panel .preview-header .preview-convert {
+/* preview.py's header actions — pushed to the right end of the header;
+   convert is the primary one (design `.btn.pri`), the rest are secondary. */
+.preview-panel .preview-actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
+}
+
+.preview-panel .preview-btn {
   height: 30px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--brand-500);
-  background: var(--brand-500);
-  color: var(--text-on-brand);
+  border: 1px solid var(--border-default);
+  background: var(--surface-0);
+  color: var(--text-800);
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.preview-panel .preview-btn:hover { background: var(--surface-1); }
+.preview-panel .preview-btn[hidden] { display: none; }
+
+.preview-panel .preview-btn.preview-convert {
+  border-color: var(--brand-500);
+  background: var(--brand-500);
+  color: var(--text-on-brand);
   box-shadow: var(--shadow-brand-btn);
 }
 
-.preview-panel .preview-header .preview-convert:hover { filter: brightness(1.06); }
+.preview-panel .preview-btn.preview-convert:hover { filter: brightness(1.06); }
+
+/* PDF keyword search bar (preview.py's _search_bar). */
+.preview-panel .preview-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 16px;
+  background: var(--surface-0);
+  border-bottom: 1px solid var(--border-default);
+  flex-shrink: 0;
+}
+
+.preview-panel .preview-search.hidden { display: none; }
+
+.preview-panel .preview-search input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text-900);
+  outline: none;
+}
+
+.preview-panel .preview-search input:focus { border-color: var(--brand-500); }
+
+.preview-panel .search-count {
+  font-size: 12px;
+  color: var(--text-500);
+  white-space: nowrap;
+}
+
+.preview-panel .search-nav {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  color: var(--text-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.preview-panel .search-nav:hover { background: var(--surface-3); }
+
+.preview-panel .preview-footer {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-500);
+  background: var(--surface-0);
+  border-top: 1px solid var(--border-default);
+}
 
 .preview-panel .pages {
   flex: 1;
@@ -86,6 +163,8 @@
 
 .preview-panel .empty {
   flex: 1;
+  white-space: pre-wrap;
+  text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;

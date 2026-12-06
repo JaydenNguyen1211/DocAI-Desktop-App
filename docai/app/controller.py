@@ -1,4 +1,4 @@
-"""Non-UI orchestration between `app.ui.main_window` and the `modules`/
+"""Non-UI orchestration between `rpc_server` (Electron UI) and the `modules`/
 `pipeline` layer — kept separate so network calls + applying file edits
 aren't mixed into a QWidget.
 """

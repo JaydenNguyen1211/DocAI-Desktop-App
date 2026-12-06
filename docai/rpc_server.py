@@ -50,9 +50,12 @@ from .account import api_client, office_engine
 from .account.api_client import ApiError
 from .account.config import load_config, save_config
 from .account.server_config import is_configured
-from .app import controller
+from .app import controller, workflows
 from .app.constants import CONVERT_EXT, CONVERT_TARGETS, FOLDER_EXT_MAP
 from .modules.common.converters import convert_file
+from .modules.common.folder_ops import (
+    create_empty_file, delete_file_with_undo, rename_file, restore_file,
+)
 from .pipeline.editing import EditError, apply_edits, check_editable, document_outline
 from .modules.excel.render import excel_page_source
 from .modules.image.render import image_page_source
@@ -268,6 +271,48 @@ _METHODS: dict[str, Handler] = {
 
     "convert.targets": _h_convert_targets,
     "convert.run": _h_convert_run,
+
+    # ── Chat flows formerly orchestrated by app/ui/main_window.py — see
+    # `app/workflows.py` (thin adapters over docai/modules/*). ──────────────
+    "chat.classifyIntent": lambda params: workflows.classify_chat_intent(
+        params["text"], params.get("fileName"), params.get("fileType")),
+    "chat.copyName": lambda params: workflows.copy_name_for(params["fileName"]),
+
+    "file.info": lambda params: workflows.file_info(params["path"]),
+
+    "pdf.pageTexts": lambda params: workflows.pdf_texts(params["path"]),
+    "pdf.extractText": lambda params: workflows.extract_pdf_text_to(params["path"], params["dest"]),
+
+    "folder.detectIntent": lambda params: workflows.detect_folder_intent(
+        params["text"], params.get("folderPaths") or []),
+    "folder.createFile": lambda params: create_empty_file(
+        params["folder"], params["name"], params["fileType"]),
+    "folder.deleteFile": lambda params: delete_file_with_undo(params["path"]),
+    "folder.restoreFile": lambda params: restore_file(params["trashedPath"], params["originalPath"]),
+    "folder.renameFile": lambda params: rename_file(params["path"], params["newName"]),
+
+    "docset.resolve": lambda params: workflows.resolve_docset(
+        params["text"], params.get("attached") or [], params.get("recentOutputs") or [],
+        params.get("folderFiles") or []),
+    "docset.run": lambda params: workflows.run_docset(
+        params["paths"], params["text"], params.get("history") or []),
+
+    "payroll.isRequest": lambda params: workflows.is_payroll_request(params["text"]),
+    "payroll.run": lambda params: workflows.run_payroll(params["path"]),
+
+    "create.detect": lambda params: workflows.detect_create(
+        params["text"], bool(params.get("hasOpenFile")), params.get("plan"),
+        params.get("quotaRemaining")),
+    "create.defaultFolder": lambda params: workflows.default_save_folder(),
+    "create.checkTarget": lambda params: workflows.check_new_doc_target(
+        params["folder"], params["name"], params["fileType"]),
+    "create.rememberFolder": lambda params: workflows.remember_save_folder(params["path"]),
+    "create.generate": lambda params: workflows.generate_document(
+        params["fileType"], params["text"], int(params.get("pageCount") or 0)),
+    "create.savePartial": lambda params: workflows.save_partial_generation(
+        params["fileType"], params.get("sections") or []),
+    "create.moveGenerated": lambda params: workflows.move_generated(
+        params["tmpPath"], params["finalPath"]),
 }
 
 
@@ -293,6 +338,9 @@ def _handle_request(raw_line: str) -> None:
     req_id = request.get("id")
     method = request.get("method")
     params = request.get("params") or {}
+    # Method + id only — params can carry passwords (`account.login`) or
+    # whole chat histories, which must never reach the log files.
+    logger.debug("RPC request %r (id=%s)", method, req_id)
 
     try:
         handler = _METHODS.get(method)

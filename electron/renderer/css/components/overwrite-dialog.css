@@ -1,0 +1,26 @@
+/* Overwrite confirm — design 11.4 (`.dlg` max-width 320px, `.dico` tile). */
+.overwrite-dlg { max-width: 360px; }
+
+.overwrite-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* Square icon tile beside a dialog's message (design `.dico`). */
+.dico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-tint-bg);
+  color: var(--dico-text);
+}
+
+.dico.danger {
+  background: var(--error-bg);
+  color: var(--error-text);
+}

@@ -47,8 +47,8 @@ class PayrollError(api_client.ApiError):
     """Couldn't compute payroll — message shown to the user in Vietnamese.
 
     Inherits from `ApiError` (like `DocSetError`/`ConvertError`) so
-    `CallWorker` emits the right message via `err`, without wrapping it in
-    an "Unknown error:" prefix — see `app/thread_worker.py`."""
+    the RPC layer returns its message as-is, without wrapping it in an
+    "Unknown error:" prefix — see `_error_envelope()` in `rpc_server.py`."""
 
     @log_call
     def __init__(self, message: str):

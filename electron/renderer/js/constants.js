@@ -30,7 +30,55 @@ window.DOCAI_CONSTANTS = {
     FILE_COPY: 'file.copy',
     CONVERT_TARGETS: 'convert.targets',
     CONVERT_RUN: 'convert.run',
+    EDIT_CHECK_EDITABLE: 'edit.checkEditable',
+    EDIT_REQUEST_EDIT: 'edit.requestEdit',
+    CHAT_CLASSIFY_INTENT: 'chat.classifyIntent',
+    CHAT_COPY_NAME: 'chat.copyName',
+    FILE_INFO: 'file.info',
+    PDF_PAGE_TEXTS: 'pdf.pageTexts',
+    PDF_EXTRACT_TEXT: 'pdf.extractText',
+    FOLDER_DETECT_INTENT: 'folder.detectIntent',
+    FOLDER_CREATE_FILE: 'folder.createFile',
+    FOLDER_DELETE_FILE: 'folder.deleteFile',
+    FOLDER_RESTORE_FILE: 'folder.restoreFile',
+    FOLDER_RENAME_FILE: 'folder.renameFile',
+    DOCSET_RESOLVE: 'docset.resolve',
+    DOCSET_RUN: 'docset.run',
+    PAYROLL_IS_REQUEST: 'payroll.isRequest',
+    PAYROLL_RUN: 'payroll.run',
+    CREATE_DETECT: 'create.detect',
+    CREATE_DEFAULT_FOLDER: 'create.defaultFolder',
+    CREATE_CHECK_TARGET: 'create.checkTarget',
+    CREATE_REMEMBER_FOLDER: 'create.rememberFolder',
+    CREATE_GENERATE: 'create.generate',
+    CREATE_SAVE_PARTIAL: 'create.savePartial',
+    CREATE_MOVE_GENERATED: 'create.moveGenerated',
   },
+
+  // Open-file types whose chat messages go through the edit flow
+  // (`edit.requestEdit`) instead of plain chat — main_window.py's
+  // `_on_message` ("word", "excel", "ppt", "image").
+  EDITABLE_TYPES: ['word', 'excel', 'ppt', 'image'],
+
+  // Quick-action chips above the chat input, per open file type (`none` =
+  // no file) — mirrors docai/app/constants.py's CONTEXT_CHIPS.
+  // Labels are user-facing, so they live in strings.js (Chat.CONTEXT_CHIPS).
+  CONTEXT_CHIPS: window.DOCAI_STRINGS.Chat.CONTEXT_CHIPS,
+
+  // "Typed out" reveal of AI replies (main_window.py's _start_stream /
+  // _stream_tick: 6 characters every 16 ms).
+  TYPE_OUT_CHARS_PER_TICK: 6,
+  TYPE_OUT_INTERVAL_MS: 16,
+
+  // Create-new-document flow (docai/app/constants.py CREATE_TYPE_OPTIONS /
+  // CREATE_EXT / CREATE_TITLE keys) — labels/titles live in strings.js.
+  CREATE_TYPES: ['word', 'excel', 'ppt'],
+  CREATE_EXT: { word: '.docx', excel: '.xlsx', ppt: '.pptx' },
+  // Mirrors docai/modules/common/filenames.py's FORBIDDEN_FILENAME_CHARS.
+  FORBIDDEN_FILENAME_RE: /[:/\\*?"<>|]/g,
+
+  // Text export of a PDF (preview's "Trích xuất văn bản").
+  TEXT_FILE_FILTERS: [{ name: window.DOCAI_STRINGS.FileFilters.TEXT, extensions: ['txt'] }],
 
   // Page the window navigates back to after logging out from the Settings
   // dialog (main_window.py's _handle_logout -> bootstrap.restart_to_login).

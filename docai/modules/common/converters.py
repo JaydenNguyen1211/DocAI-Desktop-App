@@ -4,9 +4,9 @@ function takes an explicit source path + destination path, returns the
 destination path on success, raises `ConvertError` (Vietnamese message) on
 failure.
 
-`ConvertError` inherits from `ApiError` so `app.thread_worker.CallWorker`
-emits the right message automatically (without wrapping it in an "Unknown
-error:" prefix) — see how `CallWorker.run()` distinguishes `ApiError` from
+`ConvertError` inherits from `ApiError` so the RPC layer returns the right
+message automatically (without wrapping it in an "Unknown error:" prefix) —
+see how `_error_envelope()` in `rpc_server.py` distinguishes `ApiError` from
 other errors.
 
 Most functions run locally, no network needed — only `pdf_to_excel_file()`

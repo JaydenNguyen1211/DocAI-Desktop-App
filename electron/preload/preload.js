@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 // Can't `require('../shared/ipc-channels')` here: Electron's preload
 // scripts run sandboxed by default (no access to the project's own files
@@ -38,6 +38,22 @@ contextBridge.exposeInMainWorld('docai', {
   // `console.log` in the renderer. Fire-and-forget (`send`, not
   // `invoke`): logging must never block the caller or fail the UI.
   log: (level, message, meta) => ipcRenderer.send(CHANNELS.RENDERER_LOG, { level, message, meta }),
+
+  // Absolute path of a File dropped onto the window. Electron 32+ removed
+  // `File.path`; `webUtils.getPathForFile` is its replacement and is only
+  // reachable from the preload (main_window.py's dropEvent equivalent).
+  pathForFile: (file) => {
+    try {
+      return webUtils.getPathForFile(file) || null;
+    } catch (err) {
+      ipcRenderer.send(CHANNELS.RENDERER_LOG, {
+        level: 'warn',
+        message: 'preload.pathForFile failed',
+        meta: { message: err && err.message },
+      });
+      return null;
+    }
+  },
 
   // `C:\foo\bar.png` -> `file:///C:/foo/bar.png` (Windows paths need the
   // extra leading slash before the drive letter; POSIX paths already start

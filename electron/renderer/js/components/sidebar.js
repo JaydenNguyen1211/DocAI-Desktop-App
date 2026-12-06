@@ -100,6 +100,7 @@ function createSidebar({ onNewChat, onFileSelected, onRecentDeleted, onOpenFolde
   }
 
   function renderFolderScanning(folderPath) {
+    log.debug('sidebar.renderFolderScanning()');
     folderBody.textContent = '';
     folderBody.className = 'sidebar-body folder-body folder-scanning';
 
@@ -175,6 +176,7 @@ function createSidebar({ onNewChat, onFileSelected, onRecentDeleted, onOpenFolde
     }
 
     function makeChip(label, extType) {
+      log.debug('sidebar.makeChip()', { extType });
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'folder-chip' + (extType === folderActiveFilter ? ' on' : '');
@@ -278,6 +280,7 @@ function createSidebar({ onNewChat, onFileSelected, onRecentDeleted, onOpenFolde
   }
 
   function makePathBadge(pathText, onChange) {
+    log.debug('sidebar.makePathBadge()');
     const badge = document.createElement('div');
     badge.className = 'folder-path-badge';
     const icon = document.createElement('span');

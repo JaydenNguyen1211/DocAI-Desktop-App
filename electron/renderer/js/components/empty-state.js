@@ -61,10 +61,13 @@ function createEmptyState({ onSend, onAttach }) {
   el.addEventListener('dragover', (event) => { event.preventDefault(); });
   el.addEventListener('drop', (event) => {
     event.preventDefault();
+    // Handled here, not again by app.js's window-level drop handler.
+    event.stopPropagation();
     const file = event.dataTransfer.files[0];
-    if (file) {
+    const path = file ? window.docai.pathForFile(file) : null;
+    if (path) {
       log.debug('emptyState: file dropped');
-      onAttach(file.path);
+      onAttach(path);
     }
   });
 

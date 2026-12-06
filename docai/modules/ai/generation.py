@@ -1,8 +1,8 @@
 """Create a new document via chat.
 
 `detect_create_intent()` decides whether this is a request to CREATE a new
-file (as opposed to editing an already-open file, which is already filtered
-out upstream in app.ui.main_window) and guesses the format if the message
+file (as opposed to editing an already-open file — the Electron renderer
+reports that via `has_open_file`, through `workflows.py`) and guesses the format if the message
 mentions one. The actual content generation is handled by the server
 (Claude, via the existing /chat) — this function only drives the UI.
 """

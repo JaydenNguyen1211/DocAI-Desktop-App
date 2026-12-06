@@ -34,7 +34,13 @@
   --accent-excel: #107C41;
   --accent-ppt: #C2410C;
   --accent-pdf: #DC2626;
+  --accent-image: #7C3AED;
+  --accent-xml: #0E7490;
+  --accent-other: #64748B;
   --accent: var(--brand-500);
+
+  /* Dialog icon tile foreground (design 11.4 `.dico`, on --brand-tint-bg). */
+  --dico-text: #4338CA;
 
   /* Foreground on filled brand/accent surfaces (primary buttons, badges). */
   --text-on-brand: #FFFFFF;

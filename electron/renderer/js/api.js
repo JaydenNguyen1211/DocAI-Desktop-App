@@ -57,5 +57,52 @@
         { fileType, target, extraCount: (extraPaths || []).length }),
 
     fileCopy: (src, dest) => rpcCall(M.FILE_COPY, { src, dest }),
+    fileInfo: (path) => rpcCall(M.FILE_INFO, { path }),
+
+    // Edit an open Word/Excel/PowerPoint/image file (main_window.py's
+    // _start_edit -> controller.request_edit).
+    editCheckEditable: (path, fileType) =>
+      rpcCall(M.EDIT_CHECK_EDITABLE, { path, fileType }, { fileType }),
+    editRequestEdit: ({ text, path, fileType, history }) =>
+      rpcCall(M.EDIT_REQUEST_EDIT, { text, path, fileType, history },
+        { fileType, historyLength: (history || []).length }),
+
+    chatClassifyIntent: ({ text, fileName, fileType }) =>
+      rpcCall(M.CHAT_CLASSIFY_INTENT, { text, fileName, fileType }, { fileType }),
+    chatCopyName: (fileName) => rpcCall(M.CHAT_COPY_NAME, { fileName }),
+
+    pdfPageTexts: (path) => rpcCall(M.PDF_PAGE_TEXTS, { path }),
+    pdfExtractText: (path, dest) => rpcCall(M.PDF_EXTRACT_TEXT, { path, dest }),
+
+    folderDetectIntent: (text, folderPaths) =>
+      rpcCall(M.FOLDER_DETECT_INTENT, { text, folderPaths }, { fileCount: folderPaths.length }),
+    folderCreateFile: (folder, name, fileType) =>
+      rpcCall(M.FOLDER_CREATE_FILE, { folder, name, fileType }, { fileType }),
+    folderDeleteFile: (path) => rpcCall(M.FOLDER_DELETE_FILE, { path }),
+    folderRestoreFile: (trashedPath, originalPath) =>
+      rpcCall(M.FOLDER_RESTORE_FILE, { trashedPath, originalPath }),
+    folderRenameFile: (path, newName) => rpcCall(M.FOLDER_RENAME_FILE, { path, newName }),
+
+    docsetResolve: ({ text, attached, recentOutputs, folderFiles }) =>
+      rpcCall(M.DOCSET_RESOLVE, { text, attached, recentOutputs, folderFiles },
+        { attached: attached.length, recentOutputs: recentOutputs.length, folderFiles: folderFiles.length }),
+    docsetRun: ({ paths, text, history }) =>
+      rpcCall(M.DOCSET_RUN, { paths, text, history }, { pathCount: paths.length }),
+
+    payrollIsRequest: (text) => rpcCall(M.PAYROLL_IS_REQUEST, { text }),
+    payrollRun: (path) => rpcCall(M.PAYROLL_RUN, { path }),
+
+    createDetect: ({ text, hasOpenFile, plan, quotaRemaining }) =>
+      rpcCall(M.CREATE_DETECT, { text, hasOpenFile, plan, quotaRemaining }, { hasOpenFile, plan }),
+    createDefaultFolder: () => rpcCall(M.CREATE_DEFAULT_FOLDER),
+    createCheckTarget: ({ folder, name, fileType }) =>
+      rpcCall(M.CREATE_CHECK_TARGET, { folder, name, fileType }, { fileType }),
+    createRememberFolder: (path) => rpcCall(M.CREATE_REMEMBER_FOLDER, { path }),
+    createGenerate: ({ fileType, text, pageCount }) =>
+      rpcCall(M.CREATE_GENERATE, { fileType, text, pageCount }, { fileType, pageCount }),
+    createSavePartial: (fileType, sections) =>
+      rpcCall(M.CREATE_SAVE_PARTIAL, { fileType, sections }, { fileType, sectionCount: sections.length }),
+    createMoveGenerated: (tmpPath, finalPath) =>
+      rpcCall(M.CREATE_MOVE_GENERATED, { tmpPath, finalPath }),
   };
 })();
