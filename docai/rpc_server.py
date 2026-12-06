@@ -51,7 +51,8 @@ from .account.api_client import ApiError
 from .account.config import load_config, save_config
 from .account.server_config import is_configured
 from .app import controller
-from .app.constants import FOLDER_EXT_MAP
+from .app.constants import CONVERT_EXT, CONVERT_TARGETS, FOLDER_EXT_MAP
+from .modules.common.converters import convert_file
 from .pipeline.editing import EditError, apply_edits, check_editable, document_outline
 from .modules.excel.render import excel_page_source
 from .modules.image.render import image_page_source
@@ -181,12 +182,60 @@ def _h_file_copy(params: dict) -> dict:
     return {"path": dest}
 
 
+# ── Convert format — replaces `app/ui/modals.py`'s `ConvertDialog` worker
+# logic (`_target_ext` / `_is_searchable` / `_compute_out_path` + the
+# `convert_file` call). The target list stays owned by
+# `app.constants.CONVERT_TARGETS`/`CONVERT_EXT`; the renderer only picks one
+# by label. ─────────────────────────────────────────────────────────────────
+
+# Label of the image -> "PDF with a hidden OCR text layer" target
+# (ConvertDialog._is_searchable).
+_SEARCHABLE_PDF_LABEL = "PDF - có thể tìm kiếm (.pdf)"
+_DEFAULT_CONVERT_TARGETS = ["PDF (.pdf)"]
+
+
+def _h_convert_targets(params: dict) -> dict:
+    logger.debug("convert.targets: fileType=%s", params["fileType"])
+    labels = CONVERT_TARGETS.get(params["fileType"], _DEFAULT_CONVERT_TARGETS)
+    return {"targets": [{"label": label, "ext": CONVERT_EXT[label]} for label in labels]}
+
+
+def _convert_out_path(src: Path, file_type: str, target_ext: str) -> Path:
+    logger.debug("_convert_out_path: %s (%s) -> %s", src.name, file_type, target_ext)
+    # PDF -> images: a folder of PNG pages next to the source, not one file.
+    if file_type == "pdf" and target_ext == ".png":
+        return src.with_name(f"{src.stem}_anh")
+    return src.with_suffix(target_ext)
+
+
+def _h_convert_run(params: dict) -> dict:
+    path = params["path"]
+    file_type = params["fileType"]
+    label = params["target"]
+    if label not in CONVERT_EXT:
+        raise ValueError(f"Unknown convert target: {label}")
+    target_ext = CONVERT_EXT[label]
+    out_path = _convert_out_path(Path(path), file_type, target_ext)
+    logger.info("convert.run: %s (%s) -> %s", path, file_type, out_path)
+    result = Path(convert_file(
+        path, file_type, target_ext, str(out_path),
+        params.get("extraPaths") or [], label == _SEARCHABLE_PDF_LABEL))
+    is_dir = result.is_dir()
+    return {
+        "path": str(result),
+        "name": result.name,
+        "isDir": is_dir,
+        "imageCount": len(list(result.glob("*.png"))) if is_dir else 0,
+    }
+
+
 # ── Method table ──────────────────────────────────────────────────────────────
 
 _METHODS: dict[str, Handler] = {
     "system.ping": lambda params: "pong",
 
     "account.isLoggedIn": lambda params: api_client.is_logged_in(),
+    "account.currentEmail": lambda params: api_client.current_email(),
     "account.login": lambda params: api_client.login(params["email"], params["password"]),
     "account.signup": lambda params: api_client.signup(params["email"], params["password"]),
     "account.me": lambda params: api_client.me(),
@@ -216,6 +265,9 @@ _METHODS: dict[str, Handler] = {
     "folder.scan": _h_folder_scan,
 
     "file.copy": _h_file_copy,
+
+    "convert.targets": _h_convert_targets,
+    "convert.run": _h_convert_run,
 }
 
 

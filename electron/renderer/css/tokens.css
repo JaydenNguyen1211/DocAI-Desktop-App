@@ -36,6 +36,14 @@
   --accent-pdf: #DC2626;
   --accent: var(--brand-500);
 
+  /* Foreground on filled brand/accent surfaces (primary buttons, badges). */
+  --text-on-brand: #FFFFFF;
+  /* Selected-tab / soft brand highlight. */
+  --brand-tint-bg: #EEF2FF;
+  --brand-tint-text: #3730A3;
+  /* Modal backdrop (css/components/modal.css `.scrim`). */
+  --scrim-bg: rgba(15, 23, 42, 0.32);
+
   --font-ui: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-doc: 'Source Serif 4', Georgia, serif;
@@ -44,6 +52,8 @@
   --shadow-md: 0 2px 6px rgba(15, 23, 42, 0.08), 0 12px 24px rgba(15, 23, 42, 0.30);
   --shadow-lg: 0 3px 10px rgba(15, 23, 42, 0.10), 0 20px 30px rgba(30, 27, 75, 0.40);
   --shadow-brand: 0 8px 20px rgba(79, 70, 229, 0.70);
+  --shadow-brand-btn: 0 6px 14px -8px rgba(79, 70, 229, 0.8);
+  --shadow-dialog: 0 30px 70px -20px rgba(15, 23, 42, 0.45);
 
   --radius-sm: 7px;
   --radius-md: 9px;

@@ -1,0 +1,164 @@
+/* Shared modal shell — the design's `.scrim` + `.dlg` pattern
+   (project/DocAI UI v4 - Electron.dc.html: delete-confirm, "Tạo file mới",
+   etc.), plus its `.btn`/`.fld`/`.inp`/`.acts2` building blocks. Used by
+   components/settings-dialog.js; meant to be reused by the remaining
+   docai/app/ui/modals.py dialogs (Convert, Overwrite, New document). */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--scrim-bg);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.scrim.hidden { display: none; }
+
+.dlg {
+  background: var(--surface-0);
+  border-radius: 16px;
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-dialog);
+  padding: 22px;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dlg h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text-900);
+}
+
+.dlg p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-700);
+  line-height: 1.55;
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dlg-head h4 { flex: 1; }
+
+.dlg-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dlg-close:hover { background: var(--surface-3); color: var(--text-900); }
+
+.dlg .acts2 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dlg-footnote {
+  font-size: 11.5px;
+  color: var(--text-500);
+  line-height: 1.5;
+}
+
+.btn {
+  height: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-0);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--text-900);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--surface-1); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+.btn.pri {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: var(--text-on-brand);
+  box-shadow: var(--shadow-brand-btn);
+}
+
+.btn.pri:hover { filter: brightness(1.06); }
+
+.btn.dan {
+  background: var(--error-text);
+  border-color: var(--error-text);
+  color: var(--text-on-brand);
+}
+
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fld .fld-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-700);
+}
+
+.inp {
+  height: 38px;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 0 11px;
+  font-size: 13px;
+  background: var(--surface-0);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.inp:focus-within {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 15%, transparent);
+}
+
+.inp input {
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-900);
+}
+
+.inp.err {
+  border-color: var(--error-text);
+  box-shadow: 0 0 0 3px var(--error-bg);
+}

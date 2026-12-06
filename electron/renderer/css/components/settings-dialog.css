@@ -1,0 +1,81 @@
+/* components/settings-dialog.js — docai/app/ui/modals.py's SettingsDialog.
+   Shell (.scrim/.dlg/.btn/.fld/.inp) comes from modal.css. */
+
+.settings-dlg {
+  max-width: 560px;
+  height: 500px;
+  max-height: calc(100vh - 40px);
+}
+
+.settings-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-tab {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--surface-0);
+  color: var(--text-600);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.settings-tab:hover { background: var(--surface-1); }
+
+.settings-tab.on {
+  background: var(--brand-tint-bg);
+  border-color: var(--brand-500);
+  color: var(--brand-tint-text);
+}
+
+.settings-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.settings-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.settings-page[hidden] { display: none; }
+
+.settings-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.settings-kv .k { color: var(--text-600); }
+
+.settings-kv .v {
+  color: var(--text-900);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settings-kv .v.err { color: var(--error-text); font-weight: 500; }
+
+.settings-divider {
+  border: 0;
+  border-top: 1px solid var(--border-default);
+  margin: 2px 0 0;
+  width: 100%;
+}
+
+.settings-spacer { flex: 1; }
+
+.settings-muted { color: var(--text-500) !important; }

@@ -3,7 +3,9 @@
 // window) because the browser already only decodes <img> bytes it actually
 // paints; IntersectionObserver just avoids requesting a page's PNG path
 // over RPC before it's near the viewport.
-function createPreviewPanel() {
+// createPreviewPanel({ onConvert }) — onConvert() fires from the header's
+// "Chuyển đổi định dạng" button (preview.py's convert_requested signal).
+function createPreviewPanel({ onConvert } = {}) {
   const S = window.DOCAI_STRINGS;
   const log = window.docaiLog;
   log.debug('createPreviewPanel()');
@@ -17,7 +19,15 @@ function createPreviewPanel() {
   badge.className = 'badge';
   const name = document.createElement('span');
   name.className = 'name';
-  header.append(badge, name);
+  const convertBtn = document.createElement('button');
+  convertBtn.type = 'button';
+  convertBtn.className = 'preview-convert';
+  convertBtn.textContent = S.Preview.CONVERT;
+  convertBtn.addEventListener('click', () => {
+    log.debug('previewPanel: convert clicked');
+    if (onConvert) onConvert();
+  });
+  header.append(badge, name, convertBtn);
 
   const pages = document.createElement('div');
   pages.className = 'pages';

@@ -19,6 +19,14 @@ window.DOCAI_STRINGS = {
     folderOpened(name, count) {
       return `Đã mở thư mục «${name}» — ${count} file`;
     },
+    // main_window.py's _on_converted (strings.py MainWindow.CONVERT_DONE /
+    // EXPORTED_IMAGES).
+    convertDone(name) {
+      return `✓ Chuyển đổi định dạng hoàn tất — «${name}»`;
+    },
+    exportedImages(count, name) {
+      return `✓ Đã xuất ${count} ảnh vào thư mục «${name}»`;
+    },
   },
 
   Common: {
@@ -64,6 +72,7 @@ window.DOCAI_STRINGS = {
   },
 
   Preview: {
+    CONVERT: 'Chuyển đổi định dạng',
     PAGE_PLACEHOLDER: '…',
     openFailed(message) {
       return `Không thể mở xem trước: ${message}`;
@@ -103,6 +112,65 @@ window.DOCAI_STRINGS = {
       + 'trong server_config.py (hoặc config.json).',
     INVALID_EMAIL: 'Email không hợp lệ.',
     PASSWORD_TOO_SHORT: 'Mật khẩu cần tối thiểu 6 ký tự.',
+  },
+
+  // Native open/save dialog filter names (constants.js's *_FILTERS).
+  FileFilters: {
+    DOCUMENTS: 'Tài liệu',
+    IMAGES: 'Ảnh',
+    ALL_FILES: 'Tất cả file',
+  },
+
+  Topbar: {
+    SETTINGS_TOOLTIP: 'Cài đặt',
+  },
+
+  // components/settings-dialog.js — docai/app/ui/modals.py's SettingsDialog
+  // (docai/strings.py's SettingsDialog class).
+  Settings: {
+    TITLE: 'Cài đặt & tài khoản',
+    CLOSE: 'Đóng',
+    TAB_ACCOUNT: 'Tài khoản',
+    TAB_BUSINESS: 'Doanh nghiệp',
+    TAB_LIMITS: 'Giới hạn',
+    SAVE: 'Lưu thay đổi',
+    FOOTNOTE: '* Thông tin doanh nghiệp dùng để AI tự điền khi soạn văn bản hành chính',
+    FIELD_ACCOUNT: 'Tài khoản',
+    FIELD_PLAN: 'Gói hiện tại',
+    FIELD_QUOTA: 'Quota còn lại',
+    LOADING: 'Đang tải…',
+    LOGOUT: 'Đăng xuất',
+    PLAN_PRO: 'Pro',
+    PLAN_FREE: 'Free',
+    EMPTY_VALUE: '—',
+    BUSINESS_LABELS: {
+      company_name: 'Tên doanh nghiệp',
+      tax_code: 'Mã số thuế (MST)',
+      address: 'Địa chỉ',
+      representative: 'Người đại diện',
+    },
+    LIMITS_PLACEHOLDER: 'Chi tiết quota theo gói sẽ có ở Phase 2.',
+    quotaValue(remaining, limit) {
+      return `${remaining} / ${limit} lượt`;
+    },
+  },
+
+  // components/convert-dialog.js — docai/app/ui/modals.py's ConvertDialog.
+  Convert: {
+    TITLE: 'Chuyển đổi định dạng',
+    CLOSE: 'Đóng',
+    TARGET_FORMAT_LABEL: 'Định dạng đích',
+    NO_EXTRA_IMAGES: 'Chưa chọn thêm ảnh nào',
+    ADD_EXTRA_IMAGE: '+ Thêm ảnh khác…',
+    CANCEL: 'Hủy',
+    CONVERT: 'Chuyển đổi',
+    CONVERTING: 'Đang chuyển đổi…',
+    extraImagesAdded(count) {
+      return `Đã chọn thêm ${count} ảnh (gộp theo thứ tự)`;
+    },
+    error(message) {
+      return `⚠ ${message}`;
+    },
   },
 
   // `js/save-output.js`'s native "Save file" dialog, replacing

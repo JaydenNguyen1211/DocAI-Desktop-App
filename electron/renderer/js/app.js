@@ -8,6 +8,20 @@
   topbar.className = 'topbar';
   topbar.innerHTML = `<div class="logo"></div><div class="title">${S.App.APP_NAME}</div>`;
 
+  // Right-hand cluster: settings gear (main_window.py's _build_topbar
+  // gearBtn; design's `.tb-r .capb` "Cài đặt" button).
+  const topbarRight = document.createElement('div');
+  topbarRight.className = 'tb-r';
+  const gearBtn = document.createElement('button');
+  gearBtn.type = 'button';
+  gearBtn.className = 'capb';
+  gearBtn.title = S.Topbar.SETTINGS_TOOLTIP;
+  gearBtn.setAttribute('aria-label', S.Topbar.SETTINGS_TOOLTIP);
+  gearBtn.innerHTML = window.DOCAI_ICONS.GEAR;
+  gearBtn.addEventListener('click', openSettings);
+  topbarRight.appendChild(gearBtn);
+  topbar.appendChild(topbarRight);
+
   const layout = document.createElement('div');
   layout.className = 'layout';
 
@@ -29,12 +43,23 @@
   });
   const emptyState = createEmptyState({ onSend: sendFromEmptyState, onAttach: attachFile });
   const cacheToast = createCacheToast();
+  const settingsDialog = createSettingsDialog({
+    // main_window.py's _open_settings: refresh the account display once the
+    // dialog closes (plan/quota may have changed, business info saved).
+    onClosed: loadSidebarData,
+    // main_window.py's _handle_logout -> bootstrap.restart_to_login.
+    onLoggedOut: () => {
+      log.info('settings: logged out — returning to login screen');
+      window.location.href = window.DOCAI_CONSTANTS.SPLASH_PAGE;
+    },
+  });
 
+  const convertDialog = createConvertDialog({ onConverted });
   let chatPanel = null;
   let previewPanel = null;
 
   layout.append(sidebar.el, workspace);
-  root.append(topbar, layout, cacheToast.el);
+  root.append(topbar, layout, cacheToast.el, settingsDialog.el, convertDialog.el);
   showEmptyState();
   loadSidebarData();
 
@@ -86,6 +111,30 @@
     }
   }
 
+  function openSettings() {
+    log.debug('openSettings()');
+    settingsDialog.open();
+  }
+
+  // main_window.py's _open_convert / _on_converted.
+  function openConvert() {
+    const { currentPath, currentType } = window.docaiState;
+    log.debug('openConvert()', { currentType });
+    if (!currentPath) return;
+    convertDialog.open(currentPath, currentType || window.DOCAI_CONSTANTS.DEFAULT_FILE_TYPE);
+  }
+
+  function onConverted(result) {
+    log.debug('onConverted()', { isDir: result.isDir });
+    if (!chatPanel) return;
+    // TODO(chat.py migration): the Qt app also adds a clickable file card
+    // here; chat-panel.js has no file cards yet, so the output name is
+    // reported in the message text instead.
+    chatPanel.addMessage('assistant', result.isDir
+      ? S.App.exportedImages(result.imageCount, result.name)
+      : S.App.convertDone(result.name));
+  }
+
   function showEmptyState() {
     log.debug('showEmptyState()');
     workspace.className = 'workspace';
@@ -112,7 +161,7 @@
   function showSplit() {
     log.debug('showSplit()');
     ensureChatPanel();
-    if (!previewPanel) previewPanel = createPreviewPanel();
+    if (!previewPanel) previewPanel = createPreviewPanel({ onConvert: openConvert });
     workspace.className = 'workspace split';
     workspace.textContent = '';
     workspace.append(chatPanel.el, previewPanel.el);
@@ -215,7 +264,8 @@
       const { currentPath, currentType, history } = window.docaiState;
       const fileName = currentPath ? window.DOCAI_CONSTANTS.baseName(currentPath) : '';
       let attachment = null;
-      if (currentPath && (currentType === 'pdf' || currentType === 'image')) {
+      if (currentPath && (currentType === window.DOCAI_CONSTANTS.FILE_TYPES.PDF
+        || currentType === window.DOCAI_CONSTANTS.FILE_TYPES.IMAGE)) {
         attachment = await window.docaiApi.chatBuildAttachment({ path: currentPath, fileType: currentType });
       }
       log.debug('sendMessage: chat.send request', { fileName, fileType: currentType || '' });

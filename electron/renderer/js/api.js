@@ -1,89 +1,61 @@
 // Thin wrapper over `window.docai.rpc(method, params)` — the one place
 // that knows the Python backend's JSON-RPC method names
 // (`window.DOCAI_CONSTANTS.RPC_METHODS`, mirroring `docai/rpc_server.py`'s
-// handler table), so callers (`app.js`, `views/splash.js`,
-// `components/preview-panel.js`) use plain functions instead of repeating
-// method-name string literals.
-window.docaiApi = {
-  systemPing() {
-    window.docaiLog.debug('docaiApi.systemPing()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.SYSTEM_PING, {});
-  },
+// handler table), so callers (`app.js`, `views/splash.js`, `components/*`)
+// use plain functions instead of repeating method-name string literals.
+//
+// Every call goes through `rpcCall`, which logs the request, the result and
+// any error in one place. `meta` is what gets logged — never pass passwords,
+// file contents or full chat text in it (params go to Python, meta goes to
+// the log file).
+(function () {
+  const M = window.DOCAI_CONSTANTS.RPC_METHODS;
+  const log = window.docaiLog;
 
-  accountIsLoggedIn() {
-    window.docaiLog.debug('docaiApi.accountIsLoggedIn()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_IS_LOGGED_IN, {});
-  },
+  async function rpcCall(method, params = {}, meta) {
+    log.debug(`rpc -> ${method}`, meta);
+    try {
+      const result = await window.docai.rpc(method, params);
+      log.debug(`rpc <- ${method} ok`);
+      return result;
+    } catch (err) {
+      log.warn(`rpc <- ${method} failed`, { message: err && err.message });
+      throw err;
+    }
+  }
 
-  accountLogin(email, password) {
-    window.docaiLog.debug('docaiApi.accountLogin()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_LOGIN, { email, password });
-  },
+  window.docaiApi = {
+    systemPing: () => rpcCall(M.SYSTEM_PING),
 
-  accountSignup(email, password) {
-    window.docaiLog.debug('docaiApi.accountSignup()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_SIGNUP, { email, password });
-  },
+    accountIsLoggedIn: () => rpcCall(M.ACCOUNT_IS_LOGGED_IN),
+    accountLogin: (email, password) => rpcCall(M.ACCOUNT_LOGIN, { email, password }),
+    accountSignup: (email, password) => rpcCall(M.ACCOUNT_SIGNUP, { email, password }),
+    accountIsConfigured: () => rpcCall(M.ACCOUNT_IS_CONFIGURED),
+    accountDetectOfficeEngine: () => rpcCall(M.ACCOUNT_DETECT_OFFICE_ENGINE),
+    accountMe: () => rpcCall(M.ACCOUNT_ME),
+    accountLogout: () => rpcCall(M.ACCOUNT_LOGOUT),
+    accountCurrentEmail: () => rpcCall(M.ACCOUNT_CURRENT_EMAIL),
+    accountUpdateBusiness: (business) => rpcCall(M.ACCOUNT_UPDATE_BUSINESS, { business }),
+    accountLoadConfig: () => rpcCall(M.ACCOUNT_LOAD_CONFIG),
+    accountSaveConfig: (data) => rpcCall(M.ACCOUNT_SAVE_CONFIG, { data }),
 
-  accountIsConfigured() {
-    window.docaiLog.debug('docaiApi.accountIsConfigured()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_IS_CONFIGURED, {});
-  },
+    chatBuildAttachment: ({ path, fileType }) =>
+      rpcCall(M.CHAT_BUILD_ATTACHMENT, { path, fileType }, { fileType }),
+    chatSend: ({ message, fileName, fileType, history, attachment }) =>
+      rpcCall(M.CHAT_SEND, { message, fileName, fileType, history, attachment },
+        { fileName, fileType, historyLength: (history || []).length }),
 
-  accountDetectOfficeEngine() {
-    window.docaiLog.debug('docaiApi.accountDetectOfficeEngine()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_DETECT_OFFICE_ENGINE, {});
-  },
+    previewOpen: (path, fileType) => rpcCall(M.PREVIEW_OPEN, { path, fileType }, { fileType }),
+    previewPagePath: (previewId, index) => rpcCall(M.PREVIEW_PAGE_PATH, { previewId, index }, { index }),
+    previewClose: (previewId) => rpcCall(M.PREVIEW_CLOSE, { previewId }),
 
-  accountMe() {
-    window.docaiLog.debug('docaiApi.accountMe()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_ME, {});
-  },
+    folderScan: (path) => rpcCall(M.FOLDER_SCAN, { path }),
 
-  accountLoadConfig() {
-    window.docaiLog.debug('docaiApi.accountLoadConfig()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_LOAD_CONFIG, {});
-  },
+    convertTargets: (fileType) => rpcCall(M.CONVERT_TARGETS, { fileType }, { fileType }),
+    convertRun: ({ path, fileType, target, extraPaths }) =>
+      rpcCall(M.CONVERT_RUN, { path, fileType, target, extraPaths },
+        { fileType, target, extraCount: (extraPaths || []).length }),
 
-  accountSaveConfig(data) {
-    window.docaiLog.debug('docaiApi.accountSaveConfig()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.ACCOUNT_SAVE_CONFIG, { data });
-  },
-
-  chatBuildAttachment({ path, fileType }) {
-    window.docaiLog.debug('docaiApi.chatBuildAttachment()', { fileType });
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.CHAT_BUILD_ATTACHMENT, { path, fileType });
-  },
-
-  chatSend({ message, fileName, fileType, history, attachment }) {
-    window.docaiLog.debug('docaiApi.chatSend()', { fileName, fileType, historyLength: (history || []).length });
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.CHAT_SEND, {
-      message, fileName, fileType, history, attachment,
-    });
-  },
-
-  previewOpen(path, fileType) {
-    window.docaiLog.debug('docaiApi.previewOpen()', { fileType });
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.PREVIEW_OPEN, { path, fileType });
-  },
-
-  previewPagePath(previewId, index) {
-    window.docaiLog.debug('docaiApi.previewPagePath()', { index });
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.PREVIEW_PAGE_PATH, { previewId, index });
-  },
-
-  previewClose(previewId) {
-    window.docaiLog.debug('docaiApi.previewClose()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.PREVIEW_CLOSE, { previewId });
-  },
-
-  folderScan(path) {
-    window.docaiLog.debug('docaiApi.folderScan()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.FOLDER_SCAN, { path });
-  },
-
-  fileCopy(src, dest) {
-    window.docaiLog.debug('docaiApi.fileCopy()');
-    return window.docai.rpc(window.DOCAI_CONSTANTS.RPC_METHODS.FILE_COPY, { src, dest });
-  },
-};
+    fileCopy: (src, dest) => rpcCall(M.FILE_COPY, { src, dest }),
+  };
+})();

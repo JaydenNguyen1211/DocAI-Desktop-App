@@ -118,7 +118,7 @@
   width: 22px;
   height: 22px;
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--text-on-brand);
   font-weight: 700;
   font-size: 9.5px;
   letter-spacing: -0.02em;

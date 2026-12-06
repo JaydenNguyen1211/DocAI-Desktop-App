@@ -19,7 +19,7 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-on-brand);
   background: var(--accent);
   border-radius: var(--radius-sm);
   padding: 2px 6px;
@@ -32,6 +32,25 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* preview.py's convertBtn — pushed to the right end of the header. */
+.preview-panel .preview-header .preview-convert {
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--brand-500);
+  background: var(--brand-500);
+  color: var(--text-on-brand);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-brand-btn);
+}
+
+.preview-panel .preview-header .preview-convert:hover { filter: brightness(1.06); }
 
 .preview-panel .pages {
   flex: 1;

@@ -28,6 +28,29 @@
   color: var(--text-900);
 }
 
+/* Right-hand topbar cluster — design's `.tb-r` / `.capb` (settings gear). */
+.topbar .tb-r {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.topbar .capb {
+  width: 36px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.topbar .capb:hover { background: var(--surface-3); color: var(--text-900); }
+
 .layout {
   flex: 1;
   display: flex;

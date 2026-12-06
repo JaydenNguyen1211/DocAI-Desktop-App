@@ -18,7 +18,13 @@ const CHANNELS = {
 };
 
 contextBridge.exposeInMainWorld('docai', {
-  rpc: (method, params) => ipcRenderer.invoke(CHANNELS.RPC, method, params),
+  // `ipcRenderer.invoke` rejects with "Error invoking remote method 'rpc':
+  // Error: <message>" — strip that transport prefix so UI error states show
+  // only the Python backend's own message (e.g. the Convert dialog's ⚠ line).
+  rpc: (method, params) => ipcRenderer.invoke(CHANNELS.RPC, method, params).catch((err) => {
+    throw new Error(String((err && err.message) || err)
+      .replace(/^Error invoking remote method '[^']*': (?:Error: )?/, ''));
+  }),
 
   openFile: (options) => ipcRenderer.invoke(CHANNELS.NATIVE_OPEN_FILE, options),
   openFiles: (options) => ipcRenderer.invoke(CHANNELS.NATIVE_OPEN_FILES, options),
