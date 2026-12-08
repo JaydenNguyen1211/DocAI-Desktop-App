@@ -107,11 +107,31 @@ def _parse_cell(value) -> tuple:
         raise ExcelOpError(f"Ô không hợp lệ: {value}.")
 
 
+_SHEET_PREFIX_RE = re.compile(r"^\s*(?:'([^']+)'|([^!']+))!\s*(.+)$")
+
+
+@log_call
+def _split_sheet_prefix(value) -> tuple[str | None, str]:
+    """Some ranges Claude sends include an explicit "SheetName!" prefix (e.g.
+    "TongHop!C1:C7", same convention as Excel formulas — common when the
+    range being pointed to lives on a different sheet than the one currently
+    being edited). Returns (sheet_name_or_None, bare_range) so callers can
+    both (a) parse the bare A1-notation part without crashing and (b) know
+    which sheet the range is actually meant to point at."""
+    text = str(value).strip()
+    m = _SHEET_PREFIX_RE.match(text)
+    if not m:
+        return None, text
+    sheet_name = (m.group(1) or m.group(2)).strip()
+    return sheet_name, m.group(3).strip()
+
+
 @log_call
 def _range_bounds(edit: dict, key: str = "range"):
     value = _need(edit, key)
+    _, bare_range = _split_sheet_prefix(value)
     try:
-        min_col, min_row, max_col, max_row = range_boundaries(str(value).strip().upper())
+        min_col, min_row, max_col, max_row = range_boundaries(bare_range.strip().upper())
     except Exception:
         logger.debug("range_boundaries() failed to parse %r", value, exc_info=True)
         min_col = None
@@ -293,7 +313,7 @@ def _run_op(wb, op: str, edit: dict) -> str:
     if op == "clear_filter":
         return _clear_filter(ws, edit)
     if op == "create_chart":
-        return _create_chart(ws, edit)
+        return _create_chart(wb, ws, edit)
     if op == "delete_chart":
         return _delete_chart(ws, edit)
 
@@ -727,7 +747,20 @@ def _clear_filter(ws, edit: dict) -> str:
 # ── Charts ───────────────────────────────────────────────────────────────────
 
 @log_call
-def _create_chart(ws, edit: dict) -> str:
+def _chart_source_sheet(wb, ws, range_value):
+    """Resolve which sheet a (possibly sheet-qualified) chart data/categories
+    range actually points at — "TongHop!C1:C7" means sheet «TongHop», not
+    the sheet currently being edited. Falls back to `ws` when the range has
+    no prefix, or the named sheet doesn't exist (self-healing rather than
+    failing the whole chart over a naming slip)."""
+    sheet_name, _ = _split_sheet_prefix(range_value)
+    if sheet_name and sheet_name in wb.sheetnames:
+        return wb[sheet_name]
+    return ws
+
+
+@log_call
+def _create_chart(wb, ws, edit: dict) -> str:
     chart_type = str(_need(edit, "chart_type")).lower()
     cls = _CHART_CLASSES.get(chart_type)
     if cls is None:
@@ -735,16 +768,19 @@ def _create_chart(ws, edit: dict) -> str:
 
     data_range = _need(edit, "data_range")
     min_col, min_row, max_col, max_row = _range_bounds(edit, "data_range")
+    data_sheet = _chart_source_sheet(wb, ws, data_range)
     series_by = str(edit.get("series_by") or "columns").lower()
 
     chart = cls()
-    data_ref = Reference(ws, min_col=min_col, min_row=min_row, max_col=max_col, max_row=max_row)
+    data_ref = Reference(data_sheet, min_col=min_col, min_row=min_row, max_col=max_col, max_row=max_row)
     chart.add_data(data_ref, titles_from_data=True, from_rows=(series_by == "rows"))
 
     cats_range = edit.get("categories_range")
     if cats_range:
-        c_min_col, c_min_row, c_max_col, c_max_row = range_boundaries(str(cats_range).strip().upper())
-        cats_ref = Reference(ws, min_col=c_min_col, min_row=c_min_row, max_col=c_max_col, max_row=c_max_row)
+        cats_sheet = _chart_source_sheet(wb, ws, cats_range)
+        _, cats_bare = _split_sheet_prefix(cats_range)
+        c_min_col, c_min_row, c_max_col, c_max_row = range_boundaries(cats_bare.strip().upper())
+        cats_ref = Reference(cats_sheet, min_col=c_min_col, min_row=c_min_row, max_col=c_max_col, max_row=c_max_row)
         chart.set_categories(cats_ref)
 
     title = edit.get("title")

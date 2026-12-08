@@ -37,13 +37,13 @@ from ..modules.common.doc_set import process_document_set, resolve_input_files
 from ..modules.common.extractors import extract_pdf, pdf_page_texts
 from ..modules.common.folder_ops import detect_file_mgmt_intent
 from ..strings import DocGeneration as S_Gen
-from .constants import CREATE_EXT
+from .constants import CREATE_EXT, DEBUG_UNLIMITED_QUOTA, STAGING_DIR_NAME
 
 logger = get_logger(__name__)
 
 # Same folder `modules.common.doc_set` / `modules.business.payroll` stage
 # their not-yet-saved output files in (main_window.py's `_STAGING_DIR`).
-_STAGING_DIR = Path(tempfile.gettempdir()) / "DocAI" / "staging"
+_STAGING_DIR = Path(tempfile.gettempdir()) / STAGING_DIR_NAME / "staging"
 
 # Default "Lưu vào" folder for new AI-generated documents when the user has
 # never picked one (main_window.py's `_on_doc_type_confirmed`).
@@ -169,10 +169,10 @@ def run_payroll(path: str) -> dict:
 def detect_create(text: str, has_open_file: bool, plan: Optional[str],
                   quota_remaining: Optional[int]) -> dict:
     """`intent`: "word"/"excel"/"ppt"/"needs_type"/"ambiguous"/None.
-    `quotaBlocked`: EC4 — out of AI actions on the Free plan (same gate as
-    main_window.py)."""
+    `quotaBlocked`: EC4 — out of AI actions on the Free plan (honors the
+    `DEBUG_UNLIMITED_QUOTA` switch, same as main_window.py)."""
     intent = detect_create_intent(text, has_open_file=has_open_file)
-    blocked = (plan == "free" and quota_remaining == 0)
+    blocked = (not DEBUG_UNLIMITED_QUOTA and plan == "free" and quota_remaining == 0)
     return {
         "intent": intent,
         "quotaBlocked": blocked,

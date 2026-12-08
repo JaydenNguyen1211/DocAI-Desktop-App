@@ -631,15 +631,31 @@ def _set_list(para: Paragraph, edit: dict) -> str:
 @log_call
 def _replace_text(doc, find: str, repl: str) -> int:
     """Replace a string in every paragraph (including inside tables). Returns
-    the number of paragraphs changed."""
+    the number of paragraphs changed.
+
+    `find` sometimes arrives as a truncated preview ending in "…" — copied
+    from the document outline sent to the AI (`outline()` truncates each
+    paragraph to `max_chars` and appends "…"), not from the actual full
+    paragraph text. Taken literally that never matches anything, so when
+    `find` ends in "…" and no exact match is found, fall back to matching
+    the part before "…" as a prefix and replacing from there through the
+    end of the paragraph.
+    """
     count = 0
+    prefix = find[:-1] if find.endswith("…") else None
 
     def _in_paragraphs(paragraphs):
         nonlocal count
         for para in paragraphs:
-            if find in para.text:
-                _set_text(para, para.text.replace(find, repl))
+            text = para.text
+            if find in text:
+                _set_text(para, text.replace(find, repl))
                 count += 1
+            elif prefix:
+                idx = text.find(prefix)
+                if idx != -1:
+                    _set_text(para, text[:idx] + repl)
+                    count += 1
 
     _in_paragraphs(doc.paragraphs)
     for table in doc.tables:

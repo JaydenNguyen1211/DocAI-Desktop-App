@@ -15,7 +15,9 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import PP_ALIGN
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
+from pptx.parts.slide import SlidePart
 from pptx.util import Cm, Pt
 
 from ...logging_config import get_logger, log_call
@@ -273,6 +275,39 @@ def _set_list(shape, edit: dict) -> str:
 
 
 @log_call
+def _safe_add_slide(prs, slide_layout):
+    """Equivalent to `prs.slides.add_slide(slide_layout)` — except that call
+    delegates to `PresentationPart._next_slide_partname`, which python-pptx
+    (confirmed on 1.0.2) computes as `"slide%d.xml" % (len(sldIdLst) + 1)`:
+    just the CURRENT slide count + 1, not a check of which partnames are
+    actually still in use. That's wrong as soon as a slide has been deleted
+    earlier in the same session (see `_delete_slide` below): deleting slide
+    0 from a 6-slide deck drops the count to 5, so the next add computes
+    "slide6.xml" again — colliding with the ORIGINAL slide6.xml part, which
+    is still alive (deleting slide 0 doesn't free the name "slide6.xml",
+    since partnames are assigned at creation time, not by position).
+    python-pptx then silently serializes two different parts to the same zip
+    entry on save ("Duplicate name" warning from `zipfile`), and whichever
+    one the writer emits last silently wins — the slide just added, its
+    image, its layout change... any of it can end up missing.
+
+    Works around it by asking the package directly for a name via
+    `next_partname()` — the exact same collision-safe helper python-pptx
+    itself already uses for theme/notes-slide parts (see
+    `PresentationPart.add_slide`/`add_notes_slide` in `pptx/parts/*.py`) —
+    instead of the naive counter."""
+    presentation_part = prs.part
+    package = presentation_part.package
+    partname = package.next_partname("/ppt/slides/slide%d.xml")
+    slide_part = SlidePart.new(partname, package, slide_layout.part)
+    rId = presentation_part.relate_to(slide_part, RT.SLIDE)
+    slide = slide_part.slide
+    slide.shapes.clone_layout_placeholders(slide_layout)
+    prs.slides._sldIdLst.add_sldId(rId)
+    return slide
+
+
+@log_call
 def _add_slide(prs, edit: dict) -> str:
     layout_key = str(_need(edit, "layout")).lower()
     if layout_key not in _LAYOUT_MAP:
@@ -281,7 +316,7 @@ def _add_slide(prs, edit: dict) -> str:
     if layout_idx >= len(prs.slide_layouts):
         raise PptxOpError(f"Mẫu trình bày không có layout tương ứng «{layout_key}».")
 
-    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
+    slide = _safe_add_slide(prs, prs.slide_layouts[layout_idx])
 
     title = edit.get("title")
     if title and slide.shapes.title is not None:

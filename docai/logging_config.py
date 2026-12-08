@@ -5,8 +5,9 @@ consistent format, a proper timestamp (date-time-millisecond, user's local
 time), automatic daily file rotation, a separate error file for quick
 triage, and no sensitive data (passwords/tokens) leaking into the logs.
 
-Log file location: ``%APPDATA%/DocAI/logs/`` (Windows) or ``~/DocAI/logs``
-(macOS/Linux) — same directory as `config.json` (see `account/config.py`):
+Log file location: ``%APPDATA%/MazentasAIWorkspace/logs/`` (Windows) or
+``~/MazentasAIWorkspace/logs`` (macOS/Linux) — same parent directory as
+`config.json` (see `account/config.py`):
 
     docai.log        everything from DEBUG up, rotated daily (14 days kept)
     docai_error.log  WARNING/ERROR/CRITICAL only, rotated daily (30 days kept)
@@ -48,8 +49,10 @@ from typing import Any, Callable, Optional, TypeVar
 # ── Log file location ────────────────────────────────────────────────────────
 
 def _log_dir() -> Path:
+    from .app.constants import STAGING_DIR_NAME  # local import: constants.py has no deps of its own
+
     base = os.environ.get("APPDATA") or str(Path.home())
-    return Path(base) / "DocAI" / "logs"
+    return Path(base) / STAGING_DIR_NAME / "logs"
 
 
 LOG_DIR = _log_dir()
@@ -140,7 +143,7 @@ def setup_logging(console: bool = True) -> None:
             "Could not install Qt message handler (skipped).", exc_info=True)
 
     logging.getLogger(__name__).info(
-        "=== DocAI starting — logs at: %s ===", LOG_DIR)
+        "=== Mazentas AI Workspace starting — logs at: %s ===", LOG_DIR)
 
 
 def get_logger(name: str) -> logging.Logger:

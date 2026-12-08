@@ -1,9 +1,19 @@
-APP_NAME = "DocAI"
+APP_NAME = "Mazentas AI Workspace"
 APP_TAGLINE = "Trợ lý AI xử lý tài liệu văn phòng"
+
+# Shared folder name for per-user app data (staging dir, config, logs) — kept
+# space/diacritic-free since it's used directly in filesystem paths.
+STAGING_DIR_NAME = "MazentasAIWorkspace"
 
 # Plan & quota (mock — backend Phase 2)
 PLAN_NAME = "Pro"
 PLAN_QUOTA = 500
+
+# TEMP DEBUG SWITCH: set False to re-enable the client-side "out of quota"
+# block in main_window._handle_create_intent(). Only skips the local
+# pre-emptive gate — the server can still reject calls with 402 if it
+# enforces its own limit. Revert to False before shipping.
+DEBUG_UNLIMITED_QUOTA = True
 
 # File type detection
 EXT_MAP = {

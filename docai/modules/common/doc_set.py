@@ -51,6 +51,7 @@ _FAMILY_BY_EXT = {
     ".pdf": "pdf",
     ".png": "image", ".jpg": "image", ".jpeg": "image",
     ".bmp": "image", ".webp": "image", ".gif": "image",
+    ".xml": "xml",
 }
 
 _MAX_CHARS_PER_FILE = 6000
@@ -75,6 +76,9 @@ class DocSetResult:
 # ── Task classification (local, no AI call) ─────────────────────────────────
 
 _RE_MERGE = re.compile(r"\bgộp\b|\bghép\b|hợp nhất thành|\bmerge\b", re.IGNORECASE)
+_RE_DATE_ORDER = re.compile(
+    r"theo\s+(thứ tự\s+)?ngày|ngày trên chứng từ|ngày chứng từ|ngày ký|ngày lập|ngày ban hành",
+    re.IGNORECASE)
 _RE_CHECKLIST = re.compile(
     r"còn thiếu|thiếu gì|đầy đủ chưa|rà soát|checklist|kiểm tra hồ sơ|thiếu giấy tờ",
     re.IGNORECASE)
@@ -82,7 +86,7 @@ _RE_SEARCH = re.compile(r"\btìm\b|\btra cứu\b|\bsearch\b", re.IGNORECASE)
 _RE_RECONCILE = re.compile(
     r"đối chiếu|có khớp|khớp không|chênh lệch|sai lệch|trùng khớp", re.IGNORECASE)
 _RE_COMPARE = re.compile(r"so sánh|khác biệt|khác nhau|\bcompare\b", re.IGNORECASE)
-_RE_EXTRACT = re.compile(r"trích xuất|tổng hợp|\bextract\b", re.IGNORECASE)
+_RE_EXTRACT = re.compile(r"trích xuất|tổng hợp|\bgom\b|\bextract\b", re.IGNORECASE)
 
 
 @log_call
@@ -101,7 +105,13 @@ def _classify(user_request: str, paths: list[str]) -> str:
         return TASK_RECONCILE
     if _RE_COMPARE.search(text):
         return TASK_COMPARE
-    if _RE_EXTRACT.search(text) and not same_family:
+    if _RE_EXTRACT.search(text):
+        # Previously restricted to `not same_family` — same-family "tổng hợp
+        # /gom số liệu thành 1 bảng" requests (e.g. 3 Excel branch reports)
+        # fell through to TASK_GENERAL (plain chat reply, no output file)
+        # even though _handle_extract_merge() works fine regardless of
+        # source family. Route both cases the same way so a request for a
+        # table reliably produces a table file.
         return TASK_EXTRACT_MERGE
     return TASK_GENERAL
 
@@ -224,6 +234,8 @@ def _extract_one(path: str) -> AttachedFile:
         return _ocr_pdf(path)
     if family == "image":
         return _ocr_image(path)
+    if family == "xml":
+        return extractors.extract_xml(path)
     raise DocSetError(S.FORMAT_UNSUPPORTED.format(ext_or_path=ext or path))
 
 
@@ -231,8 +243,8 @@ def _extract_one(path: str) -> AttachedFile:
 def _extract_all(paths: list[str]) -> tuple[list[AttachedFile], list[str]]:
     """Read the content of each file — 1 failed file (odd format, corrupted…)
     does NOT break the whole batch, especially important when the input is
-    "the whole folder" (e.g. an e-invoice .xml file mixed into the folder
-    with no dedicated extractor yet). Returns (readable files, list of notes
+    "the whole folder" (e.g. a file type with no extractor at all mixed into
+    the folder). Returns (readable files, list of notes
     about skipped files)."""
     files: list[AttachedFile] = []
     skipped: list[str] = []
@@ -288,7 +300,9 @@ def _combine_for_prompt(files: list[AttachedFile]) -> str:
 
 @log_call
 def _staging_dir() -> str:
-    out_dir = os.path.join(tempfile.gettempdir(), "DocAI", "staging")
+    from ...app.constants import STAGING_DIR_NAME
+
+    out_dir = os.path.join(tempfile.gettempdir(), STAGING_DIR_NAME, "staging")
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
@@ -603,7 +617,76 @@ _MERGE_EXT = {"word": ".docx", "excel": ".xlsx", "pdf": ".pdf"}
 
 
 @log_call
+def _order_by_document_date(paths: list[str]) -> list[str] | None:
+    """When the user explicitly asks to merge "theo ngày trên chứng từ" (by
+    the date ON the document) instead of "theo thứ tự đã chọn" (the order
+    given), figure out the real chronological order.
+
+    Deliberately NOT a local regex scan for the first dd/mm/yyyy found: a
+    document routinely mentions a date that ISN'T its own (e.g. a biên bản
+    nghiệm thu opens with "Căn cứ Hợp đồng số ... ngày 05/06/2026" — that's
+    the referenced CONTRACT's date, not the biên bản's own signing date,
+    which appears later). Telling those apart needs real reading
+    comprehension, so this costs 1 AI call — only spent when the user's
+    wording actually asks for date order; the plain "gộp theo thứ tự đã
+    chọn" path stays free.
+
+    Returns the reordered path list, or None if reading/parsing failed for
+    any reason — callers should fall back to the given order rather than
+    block the merge or (worse) silently merge fewer files than selected.
+    """
+    try:
+        files, skipped = _extract_all(paths)
+    except Exception:
+        logger.warning("Could not read files to determine date order — keeping given order.",
+                       exc_info=True)
+        return None
+    if skipped or len(files) != len(paths):
+        logger.info("%d/%d files unreadable for date ordering — keeping given order.",
+                    len(skipped), len(paths))
+        return None
+
+    listing = "\n\n".join(
+        f"=== File {index}: {attached.name} ===\n{(attached.claude_content or '')[:2000]}"
+        for index, attached in enumerate(files, start=1))
+    prompt = (
+        "Dưới đây là nội dung nhiều file chứng từ. Với MỖI file, xác định NGÀY CỦA CHÍNH "
+        "file đó (ngày lập/ký/ban hành văn bản NÀY) — phân biệt rõ với ngày của một văn bản "
+        "KHÁC mà nó chỉ nhắc đến/căn cứ vào (VD \"Căn cứ hợp đồng số X ngày ...\" là ngày của "
+        "hợp đồng, không phải ngày của chính văn bản đang đọc). Sau đó liệt kê lại đúng tên "
+        "file theo thứ tự ngày TĂNG DẦN.\n"
+        "Trả lời DUY NHẤT tên file theo đúng thứ tự đã sắp, mỗi tên 1 dòng, không đánh số, "
+        "không giải thích gì thêm.\n\n" + listing
+    )
+    try:
+        result = api_client.chat(prompt)
+    except api_client.ApiError:
+        logger.warning("Date-order AI call failed — keeping given order.", exc_info=True)
+        return None
+
+    text = (result.get("text") or "").strip()
+    by_name = {os.path.basename(p): p for p in paths}
+    ordered: list[str] = []
+    for line in text.splitlines():
+        name = line.strip().strip("-•*0123456789. \t")
+        if name in by_name and by_name[name] not in ordered:
+            ordered.append(by_name[name])
+    if len(ordered) != len(paths):
+        logger.warning(
+            "Date-order AI reply didn't map cleanly to the %d input files — keeping given "
+            "order. reply=%r", len(paths), text)
+        return None
+    return ordered
+
+
+@log_call
 def _handle_merge(paths: list[str], user_request: str) -> DocSetResult:
+    date_ordered = False
+    if _RE_DATE_ORDER.search(user_request or ""):
+        reordered = _order_by_document_date(paths)
+        if reordered is not None:
+            paths, date_ordered = reordered, True
+
     families = {_FAMILY_BY_EXT.get(os.path.splitext(p)[1].lower()) for p in paths}
     if len(families) != 1 or None in families:
         # "merge" with mixed sources that share no common format -> the
@@ -633,8 +716,9 @@ def _handle_merge(paths: list[str], user_request: str) -> DocSetResult:
         raise DocSetError(S.MERGE_FAILED.format(error=exc)) from exc
 
     names = [os.path.basename(p) for p in paths]
-    ordered = "\n".join(f"{i}. {name}" for i, name in enumerate(names, start=1))
-    analysis = (f"Đã gộp {len(paths)} file theo đúng thứ tự đã chọn:\n{ordered}\n\n"
+    order_list = "\n".join(f"{i}. {name}" for i, name in enumerate(names, start=1))
+    basis = "theo ngày trên chứng từ (đã đọc nội dung từng file)" if date_ordered else "theo đúng thứ tự đã chọn"
+    analysis = (f"Đã gộp {len(paths)} file {basis}:\n{order_list}\n\n"
                f"File kết quả (bản xem trước, chưa lưu): {os.path.basename(out_path)}")
     return DocSetResult(task=TASK_MERGE, analysis=analysis, output_files=[out_path])
 

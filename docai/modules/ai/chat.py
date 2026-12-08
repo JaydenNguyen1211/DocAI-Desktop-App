@@ -132,7 +132,7 @@ def build_reply(user_text: str, file_name: Optional[str],
         )
 
     return MockReply(
-        "Tôi là DocAI — trợ lý xử lý tài liệu văn phòng. Tôi có thể:\n\n"
+        "Tôi là Mazentas AI Workspace — trợ lý xử lý tài liệu văn phòng. Tôi có thể:\n\n"
         "• Soạn công văn, tờ trình, quyết định đúng thể thức\n"
         "• Tính bảng lương kèm BHXH/BHYT/BHTN từ chấm công\n"
         "• Đọc hóa đơn điện tử và dựng bảng kê thuế\n"

@@ -3,6 +3,7 @@
 aren't mixed into a QWidget.
 """
 import base64
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -15,6 +16,36 @@ from ..logging_config import get_logger, log_call
 logger = get_logger(__name__)
 
 _MAX_PDF_ATTACH_BYTES = 30 * 1024 * 1024
+
+# File mode only keeps ONE file "open" at a time (`_current_path` in
+# MainWindow) — there was previously no way for an edit command like "chèn
+# logo.png vào slide 1" to tell the AI where logo.png actually lives, so it
+# had to stop and ask for the path instead of just doing it (SAN-16). Most of
+# the time the referenced image sits right next to the file being edited
+# (same folder a user prepared it in), so resolve it there before asking.
+_IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".webp", ".gif")
+# (?<!\S)...(?!\S) = bounded by whitespace/start/end, not \b — a plain \b
+# would let the greedy run swallow the whole sentence up to the filename
+# (Vietnamese text is full of \w characters and spaces, both of which a
+# naive [\w\- .]+ class would happily eat straight through).
+_IMAGE_FILENAME_RE = re.compile(
+    r"(?<!\S)[^\s\"']+(?:" + "|".join(re.escape(ext) for ext in _IMAGE_EXTS) + r")(?!\S)",
+    re.IGNORECASE)
+
+
+@log_call
+def _resolve_referenced_images(text: str, current_path: str) -> dict[str, str]:
+    """Image filenames mentioned in `text` (e.g. "chèn logo.png...") that
+    exist next to `current_path` → {filename: absolute_path}. Only resolves
+    files that are actually there; never guesses a path that doesn't exist."""
+    found: dict[str, str] = {}
+    folder = Path(current_path).parent
+    for match in _IMAGE_FILENAME_RE.finditer(text or ""):
+        name = match.group(0).strip()
+        candidate = folder / name
+        if name not in found and candidate.is_file():
+            found[name] = str(candidate)
+    return found
 
 
 @log_call(log_result=False)  # result contains the whole file as base64 — too large to log
@@ -54,6 +85,17 @@ def request_edit(text: str, path: str, ftype: str, history: list) -> dict:
         outline = document_outline(path, ftype)
     except EditError as exc:
         raise api_client.ApiError(str(exc), "outline_failed")
+
+    # PPT is the only format with an "insert_image" op — if the request
+    # names an image file that actually sits next to the open file, resolve
+    # it now so the AI can use it directly instead of asking for a path.
+    if ftype == "ppt":
+        referenced = _resolve_referenced_images(text, path)
+        if referenced:
+            hint = "\n\nẢNH THAM CHIẾU CÓ SẴN (nếu yêu cầu có nhắc tên các ảnh này, dùng " \
+                   "ĐÚNG đường dẫn sau cho image_path, KHÔNG hỏi lại đường dẫn):\n" + \
+                   "\n".join(f"- {name}: {abs_path}" for name, abs_path in referenced.items())
+            outline = (outline or "") + hint
 
     # Images don't have a text "structure" like Word/Excel — attach the
     # image content itself so Claude can still answer questions that aren't

@@ -469,7 +469,9 @@ def get_active_rates(force_refresh: bool = False) -> PayrollRates:
 
 @log_call
 def _staging_dir() -> str:
-    out_dir = os.path.join(tempfile.gettempdir(), "DocAI", "staging")
+    from ...app.constants import STAGING_DIR_NAME
+
+    out_dir = os.path.join(tempfile.gettempdir(), STAGING_DIR_NAME, "staging")
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
 
