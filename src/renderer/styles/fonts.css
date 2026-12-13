@@ -1,0 +1,19 @@
+/*
+ * Self-hosted fonts via `@fontsource/*` (bundled through Vite, served from
+ * the app's own origin) instead of the design mockup's
+ * `fonts.googleapis.com`/`fonts.gstatic.com` `<link>` tags — the strict CSP
+ * (`default-src 'self'`, no font-CDN exception per docs/SPEC.md §10) rules
+ * those out. See docs/IMPLEMENTATION_PLAN.md §5: "Security-vs-design
+ * resolution" — this is a resolved requirement, not an open question.
+ *
+ * Source Serif 4 (used only inside the Phase 5 document "paper" preview) is
+ * deferred — nothing in the Phase 1 structural shell needs it.
+ */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';

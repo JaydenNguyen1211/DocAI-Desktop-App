@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noEmit": false,
+    "declaration": true,
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "types": ["node"],
+    "paths": {
+      "@genoffice/zip-gate": ["./zip-gate/src/index.ts"],
+      "@genoffice/pptx-engine": ["./pptx-engine/src/index.ts"],
+      "@genoffice/pptx-engine/*": ["./pptx-engine/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.json"],
+  "exclude": ["dist", "tsconfig.json"]
+}

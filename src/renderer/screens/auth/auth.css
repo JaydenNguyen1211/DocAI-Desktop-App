@@ -1,0 +1,162 @@
+/*
+ * Ported from the design's own `.auth-bg`/`.auth`/`.fld`/`.inp`/`.errt`/
+ * `.alert`/`.foot` classes (`project/DocAI UI v4 - Electron.dc.html`'s
+ * "auth" CSS block) — same selectors renamed to our `tokens.css` variables
+ * instead of the mockup's literal hex values, per
+ * docs/IMPLEMENTATION_PLAN.md's design-fidelity convention.
+ */
+.auth-bg {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: var(--surface-1);
+  background-image:
+    radial-gradient(420px 260px at 15% 10%, var(--bg-app-glow-1), transparent 70%),
+    radial-gradient(360px 260px at 90% 95%, var(--bg-app-glow-2), transparent 70%);
+  overflow-y: auto;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-logo {
+  /* Design's own `.card > .logo.logo-lg` carries `align-self:flex-start`
+   * (confirmed by reading `f1-1`/`f1-7`/`f1-8`/`f1-9` verbatim in
+   * `project/DocAI UI v4 - Electron.dc.html` and cross-checked against the
+   * flattened ground-truth export `project/exports/UI/01.png`) — the brand
+   * squircle sits flush left, directly above the heading, not centered.
+   * Kathy's Round 7 UI-fidelity report caught this: the previous
+   * `justify-content: center` here was a wrongly-generalized carryover from
+   * Home's `.hero`, which genuinely does center (confirmed separately). */
+  align-self: flex-start;
+  margin-bottom: -2px;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.auth-card .sub {
+  font-size: 12.5px;
+  color: var(--text-600);
+  margin-top: -8px;
+}
+
+.auth-fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-fld label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-700);
+}
+
+.auth-inp {
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0 11px;
+  font-size: 13px;
+  background: var(--surface-0);
+  width: 100%;
+  font-family: var(--font-ui);
+  color: var(--text-900);
+}
+
+.auth-inp:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px var(--brand-tint-bg);
+}
+
+.auth-inp.err {
+  border-color: var(--error-text);
+  box-shadow: 0 0 0 3px var(--error-bg);
+}
+
+.auth-errt {
+  font-size: 11.5px;
+  color: var(--error-text);
+}
+
+.auth-alert {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--error-text);
+  background: var(--error-bg);
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+}
+
+.auth-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-600);
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 9px 10px;
+}
+
+.auth-submit {
+  height: 40px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--brand-grad);
+  color: var(--text-on-brand);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-brand-btn);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-foot {
+  font-size: 12.5px;
+  color: var(--text-600);
+  text-align: center;
+}
+
+.auth-foot button,
+.auth-link {
+  color: var(--brand-500);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+}
+
+.auth-code-input {
+  letter-spacing: 6px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 18px;
+}

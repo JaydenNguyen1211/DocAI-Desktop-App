@@ -1,0 +1,1268 @@
+/*
+ * Phase 5 (restarted) — design frames Editors (Word 01–06.png): a 2-column
+ * window, real chat thread on the left (`.chat { width: 380px }` in the
+ * design's own shared CSS — see `tokens.css`'s own comment on why this is
+ * a different slot than `--ai-panel-width`), ribbon + document on the right.
+ */
+.mz-ed {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  background: var(--surface-1);
+}
+
+.mz-ed-chat {
+  width: 380px;
+  flex: none;
+  border-right: 1px solid var(--border-default);
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mz-ed-chat-thread {
+  flex: 1;
+  min-height: 0;
+}
+
+.mz-ed-doc-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mz-ed-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-default);
+  flex: none;
+}
+
+.mz-ed-tile {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--accent-other);
+  flex: none;
+}
+
+.mz-ed-tile[data-doctype='word'] { background: var(--accent-word); }
+.mz-ed-tile[data-doctype='excel'] { background: var(--accent-excel); }
+.mz-ed-tile[data-doctype='ppt'] { background: var(--accent-ppt); }
+.mz-ed-tile[data-doctype='pdf'] { background: var(--accent-pdf); }
+.mz-ed-tile[data-doctype='image'] { background: var(--accent-image); }
+
+.mz-ed-filename {
+  flex: 1;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text-900);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/*
+ * Phase 5 (restarted) Round 4 — direct-editing affordances. None of these
+ * have a design frame of their own (every `Word/*.png` reference frame
+ * shows a document with zero unsaved local edits in flight — there is
+ * nothing in the design to match pixel-for-pixel here), so these are
+ * functional, minimal, token-consistent additions for a state the static
+ * mockups never depict, not a fidelity regression against a frame that
+ * does.
+ */
+.mz-ed-dirty-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  flex: none;
+}
+
+.mz-ed-save-error {
+  font-size: 11.5px;
+  color: var(--error-text);
+}
+
+.mz-ed-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 4px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border-default);
+  flex: none;
+}
+
+.mz-ed-toolbar-btn {
+  width: 28px;
+  height: 26px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  font-size: 12.5px;
+  color: var(--text-800);
+  cursor: pointer;
+}
+
+.mz-ed-toolbar-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Round 5 — a generic pressed/toggled state for any `.mz-ed-toolbar-btn`
+ * (first consumer: the PDF viewer's search toggle), same visual language
+ * `.mz-ed-slide-fmt-btn-active` already uses for PowerPoint's own toolbar. */
+.mz-ed-toolbar-btn-active {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: #fff;
+}
+
+.mz-ed-toolbar-bold {
+  font-weight: 700;
+}
+
+.mz-ed-toolbar-italic {
+  font-style: italic;
+}
+
+.mz-ed-toolbar-underline {
+  text-decoration: underline;
+}
+
+/*
+ * Phase 5 (restarted) Round 5 — the design's own secondary "format group"
+ * row (`Word/01/02/05/06.png`, pixel-identical across every ribbon tab per
+ * Kathy's Round 2 rescore): "Đội"/"Dán" group buttons, font-family/size
+ * selects, a bullet-list glyph, 3 alignment buttons, 2 "AaBb" paragraph-
+ * style presets, "Theo dõi sửa"/"Ghi chú" group buttons. Reuses the same
+ * `.mz-ed-toolbar`/`.mz-ed-toolbar-btn` row/sizing this phase already had
+ * for Bold/Italic/Underline — these are the row's *other* controls, not a
+ * second toolbar.
+ */
+.mz-ed-toolbar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--border-default);
+  flex: none;
+}
+
+.mz-ed-toolbar-group-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  font-size: 12px;
+  color: var(--text-700);
+  cursor: pointer;
+}
+
+.mz-ed-toolbar-group-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mz-ed-toolbar-select {
+  height: 26px;
+  padding: 0 4px 0 6px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  font-size: 11px;
+  color: var(--text-800);
+  max-width: 142px;
+}
+
+.mz-ed-toolbar-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mz-ed-toolbar-select-size {
+  max-width: 50px;
+}
+
+.mz-ed-toolbar-style-btn {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  font-size: 11.5px;
+  color: var(--text-700);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mz-ed-toolbar-style-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mz-ed-doc-editable {
+  cursor: text;
+  outline: none;
+  min-height: 200px;
+}
+
+.mz-ed-doc-editable:focus {
+  box-shadow: 0 0 0 2px var(--brand-100, rgba(79, 70, 229, 0.18));
+}
+
+.mz-ed-history-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--surface-0);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.mz-ed-banner {
+  padding: 8px 16px;
+  font-size: 12px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-bottom: 1px solid var(--warning-border);
+}
+
+.mz-ed-ribbon {
+  display: flex;
+  gap: 2px;
+  padding: 6px 16px 0;
+  border-bottom: 1px solid var(--border-default);
+  flex: none;
+}
+
+.mz-ed-ribbon button {
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  font-size: 12.5px;
+  color: var(--text-600);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+}
+
+.mz-ed-ribbon button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mz-ed-ribbon button.on {
+  color: var(--brand-500);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--brand-500);
+}
+
+.mz-ed-body-row {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mz-ed-canvas {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 28px 40px;
+  background: var(--surface-doc-panel);
+}
+
+.mz-ed-doc {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--surface-0);
+  padding: 48px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-doc);
+  font-size: 14px;
+  color: var(--text-900);
+  line-height: 1.7;
+}
+
+.mz-ed-doc p {
+  margin: 0 0 10px;
+}
+
+/* Round 6 (Bob→Gwen→Kathy loop) — real bullet/numbered list items
+ * (`<ul>`/`<ol>` wrapping a single `<li>`, see `buildListItemElement()`'s
+ * own doc comment for why one standalone list per paragraph): reset to the
+ * same vertical rhythm `.mz-ed-doc p` already uses (no extra list-level
+ * margin stacking on top of it from the wrapper having its own default
+ * margin, since this screen builds one `<ul>`/`<ol>` per list paragraph). */
+.mz-ed-doc ul,
+.mz-ed-doc ol {
+  margin: 0 0 10px;
+  padding-left: 28px;
+}
+
+.mz-ed-doc li {
+  margin: 0;
+}
+
+.mz-ed-ins {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.mz-ed-del {
+  /* Kathy's Round 1 rescore of this restarted cycle (2026-12-10) flagged
+   * this as a real, independently-confirmed regression: `--text-500` is a
+   * neutral slate gray, but `Word/05.png`'s own deleted-text rendering is a
+   * distinct brick-red strikethrough, clearly differentiated in hue from
+   * ordinary body text. `--error-text` (#dc2626) is this app's own existing
+   * red token (`tokens.css`) and matches that hue — reused rather than a
+   * new one-off color, same as `.mz-ed-ins`'s blue is this file's own
+   * existing insert-color fix from a prior round. */
+  color: var(--error-text);
+  text-decoration: line-through;
+}
+
+.mz-ed-grid-wrap {
+  background: var(--surface-0);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+}
+
+.mz-ed-grid-sheet {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-900);
+}
+
+/*
+ * Bob→Gwen→Kathy loop (GenOffice direct-edit) Round 1 — the real cell-
+ * editing surface's own chrome (`ExcelGrid.tsx`): an address readout
+ * (genoffice's own A1-style active-cell label, `data-tools-actions.ts`'s
+ * `activeCellLabel`), a scrollable grid with sticky column-letter/row-
+ * number headers, and a selected-cell highlight — the minimum real
+ * interaction shape a boss editing a spreadsheet needs, ported from
+ * genoffice's own real interaction model (see `ExcelGrid.tsx`'s own doc
+ * comment for why the Univer rendering engine itself isn't transplanted).
+ */
+.mz-ed-grid-address-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.mz-ed-grid-address {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-700);
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  min-width: 40px;
+  text-align: center;
+}
+
+/*
+ * Bob→Gwen→Kathy loop Round 3, item 13 — the formula bar: real Excel's
+ * own "fx" marker plus an input that shows/edits the selected cell's real
+ * formula text (not its cached value), kept in lockstep with the grid's
+ * own in-cell editor via the shared `editingValue` state.
+ */
+.mz-ed-grid-formula-fx {
+  font-style: italic;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-500);
+}
+
+.mz-ed-grid-formula-input {
+  flex: 1;
+  font-size: 12.5px;
+  color: var(--text-800);
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  font-family: inherit;
+}
+
+.mz-ed-grid-formula-input:disabled {
+  color: var(--text-500);
+  cursor: default;
+}
+
+.mz-ed-grid-scroll {
+  overflow: auto;
+  max-height: 60vh;
+}
+
+.mz-ed-grid-scroll:focus {
+  outline: none;
+}
+
+.mz-ed-grid {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  width: 100%;
+}
+
+.mz-ed-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-1);
+  color: var(--text-600);
+  font-weight: 600;
+  font-size: 11px;
+  border: 1px solid var(--border-default);
+  padding: 3px 6px;
+  z-index: 1;
+}
+
+.mz-ed-grid-rowhead {
+  position: sticky;
+  left: 0;
+}
+
+.mz-ed-grid-corner {
+  position: sticky;
+  left: 0;
+  top: 0;
+  z-index: 2;
+}
+
+.mz-ed-grid td {
+  border: 1px solid var(--border-default);
+  padding: 4px 8px;
+  color: var(--text-800);
+  min-width: 72px;
+  cursor: cell;
+}
+
+.mz-ed-grid-cell-selected {
+  outline: 2px solid var(--brand-500);
+  outline-offset: -1px;
+  position: relative;
+}
+
+/* Bob→Gwen→Kathy loop Round 3, item 14 — multi-cell range selection: every
+ * cell inside a shift+click/shift+arrow extended rectangle gets this
+ * lighter fill, distinct from the anchor cell's own stronger
+ * `mz-ed-grid-cell-selected` outline (never applied to the anchor cell
+ * itself — that one keeps only the outline, matching real Excel's own
+ * "anchor cell looks different from the rest of the range" convention). */
+.mz-ed-grid-cell-ranged {
+  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+}
+
+.mz-ed-grid-cell-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+
+.mz-ed-slides {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.mz-ed-slide {
+  background: var(--surface-0);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mz-ed-slide-no {
+  font-size: 11px;
+  color: var(--text-500);
+  font-weight: 600;
+}
+
+/*
+ * Bob→Gwen→Kathy loop (GenOffice direct-edit) Round 1 — the real visual
+ * slide canvas (`SlideCanvas.tsx`): a fixed-px, EMU-scaled stage holding
+ * absolutely-positioned element boxes (genoffice's own real per-slide
+ * geometry, `pptx-engine`'s `Transform.offset`), replacing the old plain
+ * flattened-text-per-slide list. `overflow:hidden` matches real PowerPoint
+ * (content is clipped to the slide boundary, never allowed to spill past
+ * it) and genoffice's own Konva stage (a canvas inherently clips to its own
+ * bounds).
+ */
+.mz-ed-slide-canvas {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+  flex: none;
+}
+
+.mz-ed-slide-el {
+  position: absolute;
+  overflow: hidden;
+}
+
+.mz-ed-slide-el-text-body {
+  white-space: pre-wrap;
+  font-size: 14px;
+  color: var(--text-900);
+  width: 100%;
+  height: 100%;
+}
+
+.mz-ed-slide-el-editable {
+  cursor: text;
+}
+
+.mz-ed-slide-el-editable:hover {
+  outline: 1px dashed var(--brand-500);
+}
+
+/*
+ * Round 4 — the edit overlay's own inline bold/italic/font-family toolbar
+ * (genoffice checklist items 21/22, read from `apps/slides/src/renderer/
+ * components/RibbonHomeTab.tsx`). `SlideCanvas.tsx`'s own `SlideTextElement`
+ * renders this via `createPortal` into `document.body` with `position:
+ * fixed` (computed from the real textarea's own `getBoundingClientRect()`),
+ * not nested inside the element's own box — nesting it there (this round's
+ * first draft) either got clipped by `.mz-ed-slide-canvas`'s own `overflow:
+ * hidden` for an element near the slide's top edge, or shrank the textarea's
+ * own box and broke the pre-existing Round 2 "overlay sized/positioned to
+ * the element" bounding-box assertion — found live via this round's own
+ * first real Playwright run against both specs, fixed by switching to a
+ * portal, re-run clean (see `SlideTextElement`'s own doc comment).
+ */
+.mz-ed-slide-el-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px;
+  background: var(--surface-1);
+  border: 1px solid var(--brand-500);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+}
+
+.mz-ed-slide-fmt-btn {
+  min-width: 18px;
+  height: 16px;
+  font-size: 11px;
+  line-height: 1;
+  padding: 0 3px;
+  border: 1px solid var(--border-default);
+  border-radius: 2px;
+  background: var(--surface-0);
+  color: var(--text-900);
+  cursor: pointer;
+}
+
+.mz-ed-slide-fmt-btn-active {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: #fff;
+}
+
+.mz-ed-slide-fmt-select {
+  max-width: 108px;
+  font-size: 10px;
+  padding: 0 2px;
+  border: 1px solid var(--border-default);
+  border-radius: 2px;
+  background: var(--surface-0);
+  color: var(--text-900);
+}
+
+.mz-ed-slide-el-editor {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--brand-500);
+  outline: none;
+  resize: none;
+  font: inherit;
+  padding: 2px;
+  background: var(--surface-0);
+}
+
+.mz-ed-slide-el-shape {
+  border: 1px dashed var(--border-default);
+}
+
+.mz-ed-slide-el-picture {
+  background: var(--surface-1);
+  border: 1px dashed var(--border-default);
+}
+
+.mz-ed-unsupported {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-500);
+  font-size: 13px;
+}
+
+/*
+ * Phase 5 (restarted) Round 2 — the accept/reject UI shape, reconciled
+ * against the design (`Word/05.png`/`06.png`): the review affordance is a
+ * floating card anchored in the document canvas's own right-hand margin,
+ * never a persistent side-panel list (`.mz-ed-changes`, removed — every
+ * prior round of this phase's single largest, 100%-of-reference-frames
+ * disclosed gap). `.mz-ed-canvas-wrap` is the positioning context;
+ * `.mz-ed-canvas` keeps its own `overflow:auto` scroll, so the card (a
+ * sibling, not a child) stays put in the viewport rather than scrolling
+ * away with the document, matching every reference frame's own card
+ * position regardless of scroll offset.
+ */
+.mz-ed-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.mz-ed-canvas-wrap .mz-ed-canvas {
+  flex: 1;
+}
+
+.mz-ed-pending-cards {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.mz-ed-pending-card {
+  pointer-events: auto;
+  background: var(--surface-0);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dialog);
+  padding: 12px;
+}
+
+.mz-ed-pending-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mz-ed-pending-card-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-900);
+  flex: 1;
+}
+
+.mz-ed-pending-card-time {
+  font-size: 11px;
+  color: var(--text-500);
+}
+
+.mz-ed-pending-card-summary {
+  font-size: 12.5px;
+  color: var(--text-800);
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.mz-ed-pending-card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/*
+ * Round 6 (Bob→Gwen→Kathy loop) — the real comments panel: a sibling flex
+ * column next to `.mz-ed-canvas-wrap` (not an absolutely-positioned overlay
+ * like `.mz-ed-pending-cards` above — it needs its own scrollable list, not
+ * a handful of floating cards), same token/border/shadow language the rest
+ * of this screen's chrome already uses. No design frame of its own exists
+ * for this (see `CommentsPanel`'s own doc comment in `EditorScreen.tsx`).
+ */
+.mz-ed-comments-panel {
+  flex: none;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-default);
+  background: var(--surface-0);
+  min-height: 0;
+}
+
+.mz-ed-comments-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-900);
+}
+
+.mz-ed-comments-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mz-ed-comments-empty {
+  font-size: 12px;
+  color: var(--text-500);
+}
+
+.mz-ed-comment-item {
+  background: var(--surface-doc-panel);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.mz-ed-comment-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.mz-ed-comment-author {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-900);
+}
+
+.mz-ed-comment-date {
+  font-size: 10.5px;
+  color: var(--text-500);
+}
+
+.mz-ed-comment-text {
+  font-size: 12.5px;
+  color: var(--text-800);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.mz-ed-comment-para-ref {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--text-500);
+}
+
+.mz-ed-comments-add {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-default);
+  flex: none;
+}
+
+.mz-ed-comments-add-input {
+  flex: 1;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  font-size: 12px;
+  color: var(--text-800);
+  min-width: 0;
+}
+
+.mz-ed-comments-add-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* the "Ghi chú" ribbon group-button's own real unread-style count badge */
+.mz-ed-comment-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--brand-500);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+/*
+ * Phase 5 (restarted) Round 5 — Kathy's Round 2 rescore, item 1: the
+ * design's own "✓ N thay đổi · Duyệt tất cả / Bỏ tất cả" line (`Word/05.png`)
+ * is a conversational annotation on the specific message that proposed the
+ * pending changes, not standalone chrome — `ChatScreen` now renders this
+ * (via `bulkBarContent`) as the last element inside that message's own
+ * bubble column (`.mz-cm-bd`, see `ChatScreen.tsx`'s own `bulkBarMessageId`
+ * doc comment), scrolling with the thread like any other message content.
+ * No border/background/footer treatment here any more — it reads as a line
+ * of text under the bubble, matching the design's own plain-text rendering,
+ * not a bar.
+ */
+.mz-ed-bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-600);
+}
+
+.mz-ed-bulk-check {
+  color: var(--success-text);
+  font-weight: 700;
+}
+
+.mz-ed-bulk-sep {
+  color: var(--text-500);
+}
+
+.mz-ed-bulk-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-500);
+  cursor: pointer;
+}
+
+/* Still used by the version-history modal's own empty state (`versions`),
+ * unrelated to the pending-changes panel this round replaced — kept, not a
+ * leftover from the removed `.mz-ed-changes` block. */
+.mz-ed-changes-empty {
+  font-size: 12px;
+  color: var(--text-500);
+}
+
+.mz-ed-loading {
+  padding: 40px;
+  color: var(--text-500);
+  font-size: 13px;
+}
+
+.mz-ed-modal-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.mz-ed-modal {
+  background: var(--surface-0);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dialog);
+  padding: 20px;
+  width: 420px;
+  max-height: 70vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mz-ed-modal-heading {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-900);
+}
+
+.mz-ed-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+}
+
+.mz-ed-version-date {
+  color: var(--text-900);
+}
+
+.mz-ed-version-author {
+  color: var(--text-500);
+  font-size: 11.5px;
+}
+
+.mz-ed-version-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/*
+ * Bob→Gwen→Kathy loop (GenOffice direct-edit) Round 2 — PDF's own real
+ * page-raster viewer (`PdfViewer.tsx`): a toolbar (page nav + zoom) over a
+ * 2-pane body — a lazy-rendered thumbnail rail (genoffice's own real
+ * `PdfThumb.tsx` shape) beside a lazy-rendered continuous page list
+ * (genoffice's own real `PdfPage.tsx` shape) — ported onto this app's own
+ * already-vendored PDFium raster engine instead of `pdf.js`; see
+ * `FileContent`'s own doc comment in `src/shared/types.ts`. Negative
+ * margins cancel `.mz-ed-canvas`'s own `padding: 28px 40px` so the viewer's
+ * own toolbar/thumbnail rail bleed to the canvas edge, the same way
+ * genoffice's own real viewer chrome never floats inset from its window —
+ * `.mz-ed-pdf-pages`/`.mz-ed-pdf-thumbs` re-add their own inner padding.
+ */
+.mz-ed-pdf {
+  margin: -28px -40px;
+  height: calc(100% + 56px);
+  display: flex;
+  flex-direction: column;
+}
+
+.mz-ed-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-1);
+  flex: none;
+}
+
+.mz-ed-pdf-page-indicator,
+.mz-ed-pdf-zoom-indicator {
+  font-size: 12.5px;
+  color: var(--text-700);
+  min-width: 70px;
+  text-align: center;
+}
+
+.mz-ed-pdf-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/*
+ * Bob→Gwen→Kathy loop (GenOffice direct-edit) Round 5 — real text search
+ * (checklist item 3). Ported from genoffice's own real `apps/pdf/src/renderer`
+ * CSS (`styles.css`'s `.pdf-search-bar`/`.pdf-search-hit`/`.pdf-search-hit-cur`),
+ * read directly before porting: the search bar floats `position: absolute;
+ * top: 8px; right: 20px` over the page-scroll container (here,
+ * `.mz-ed-pdf-pages`, which needs its own `position: relative` for that to
+ * anchor correctly — added below alongside its pre-existing rule), and each
+ * hit is a semi-transparent yellow box with the single current hit painted
+ * in a stronger orange with an outline, same two-tier genoffice scheme
+ * (`--pdf-search-hit-bg`/`--pdf-search-hit-cur-bg` tokens), reused here as
+ * plain literal colors rather than adding new `tokens.css` entries for a
+ * PDF-only concern.
+ */
+.mz-ed-pdf-search-bar {
+  position: absolute;
+  top: 8px;
+  right: 20px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.mz-ed-pdf-search-input {
+  width: 180px;
+  height: 26px;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  background: var(--surface-0, #fff);
+  color: var(--text-900);
+}
+
+.mz-ed-pdf-search-input:focus {
+  outline: none;
+  border-color: var(--brand-500);
+}
+
+.mz-ed-pdf-search-count {
+  min-width: 52px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-500);
+}
+
+.mz-ed-pdf-thumbs {
+  width: 140px;
+  flex: none;
+  overflow-y: auto;
+  padding: 12px 8px;
+  border-right: 1px solid var(--border-default);
+  background: var(--surface-1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.mz-ed-pdf-thumb {
+  width: 100%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  padding: 2px;
+  text-align: center;
+}
+
+.mz-ed-pdf-thumb-active {
+  border-color: var(--accent-pdf);
+}
+
+.mz-ed-pdf-thumb-img {
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mz-ed-pdf-thumb-img img {
+  width: 100%;
+  display: block;
+}
+
+.mz-ed-pdf-thumb-no {
+  font-size: 11px;
+  color: var(--text-500);
+}
+
+/*
+ * Round 6 (Bob→Gwen→Kathy loop) — the real outline/bookmarks tab, same
+ * rail width/border/background as `.mz-ed-pdf-thumbs` above (a genuine
+ * sibling tab of the same left-hand rail, swapped in instead of the
+ * thumbnails when toggled, not a second new rail).
+ */
+.mz-ed-pdf-outline-panel {
+  width: 220px;
+  flex: none;
+  overflow-y: auto;
+  padding: 12px;
+  border-right: 1px solid var(--border-default);
+  background: var(--surface-1);
+}
+
+.mz-ed-pdf-outline-empty {
+  font-size: 12px;
+  color: var(--text-500);
+}
+
+.mz-ed-pdf-outline-list {
+  list-style: none;
+  margin: 0;
+  padding-left: 10px;
+}
+
+.mz-ed-pdf-outline-list:first-child {
+  padding-left: 0;
+}
+
+.mz-ed-pdf-outline-item {
+  margin: 2px 0;
+}
+
+.mz-ed-pdf-outline-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 3px 4px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-800);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mz-ed-pdf-outline-link:hover:not(:disabled) {
+  background: var(--surface-0);
+}
+
+.mz-ed-pdf-outline-link:disabled {
+  color: var(--text-500);
+  cursor: default;
+}
+
+.mz-ed-pdf-pages {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 24px;
+  background: var(--surface-doc-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.mz-ed-pdf-page {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  flex: none;
+}
+
+.mz-ed-pdf-page-imgwrap {
+  position: relative;
+  display: block;
+}
+
+.mz-ed-pdf-page-img {
+  display: block;
+  max-width: 100%;
+}
+
+.mz-ed-pdf-search-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mz-ed-pdf-search-hit {
+  position: absolute;
+  background: rgb(255 214 0 / 35%);
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+}
+
+.mz-ed-pdf-search-hit-cur {
+  background: rgb(255 150 50 / 55%);
+  outline: 1.5px solid #f08c00;
+}
+
+.mz-ed-pdf-page-placeholder {
+  width: 400px;
+  aspect-ratio: 1 / 1.414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-500);
+  font-size: 12.5px;
+}
+
+.mz-ed-pdf-page-error {
+  padding: 20px;
+  color: var(--danger-600, #c0392b);
+  font-size: 12.5px;
+}
+
+/* Bob→Gwen→Kathy loop (GenOffice direct-edit) Round 7 — the real
+   selectable text layer (`PdfPageTextLayer` in `PdfViewer.tsx`) + the
+   selection-triggered highlight toolbar, ported from genoffice's own real
+   `apps/pdf/src/renderer/styles.css` text-layer/selection-bar rules (read
+   this round). The container itself ignores pointer events so clicks
+   outside real text (e.g. empty page margin) still pass through to the
+   page/scroll container underneath; each character span re-enables pointer
+   events so it's genuinely hit-testable for mouse-drag selection — same
+   `pointer-events: none` container / `pointer-events: all` child split a
+   real `pdf.js`-style text layer already uses. */
+.mz-ed-pdf-textlayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: text;
+  line-height: 1;
+}
+
+.mz-ed-pdf-textlayer-char {
+  position: absolute;
+  pointer-events: all;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  font-family: sans-serif;
+  /* The glyph itself is already visible in the raster underneath — this
+     span only exists to make the real text selectable, so its own font
+     metrics don't need to visually match (no line-height/letter-spacing
+     tuning attempted this round, same simplicity trade-off this file's own
+     Round 7 doc comment above discloses for per-character spans). */
+}
+
+.mz-ed-pdf-textlayer-char::selection {
+  background: rgb(51 141 255 / 35%);
+}
+
+.mz-ed-pdf-sel-toolbar {
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: var(--surface-900, #1f2430);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  padding: 4px;
+}
+
+.mz-ed-pdf-sel-toolbar-btn {
+  background: transparent;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.mz-ed-pdf-sel-toolbar-btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 15%);
+}
+
+.mz-ed-pdf-sel-toolbar-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mz-ed-pdf-sel-error {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: var(--danger-600, #c0392b);
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+}

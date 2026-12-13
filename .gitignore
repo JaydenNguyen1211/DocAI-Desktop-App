@@ -1,1 +1,23 @@
 node_modules/
+
+# Electron Forge / Vite build output (Phase 1 scaffold).
+.vite/
+out/
+*.tsbuildinfo
+
+# Phase 5 (restarted) — compiled output of the vendored genoffice document
+# engines (`src/main/vendor/genoffice/`), rebuilt on demand by
+# `npm run build:vendor-genoffice` (also wired into `typecheck` and Vite's
+# own main-process build) from the committed `.ts` source one level up —
+# generated, not source, same treatment as `.vite/`/`out/` above.
+src/main/vendor/genoffice/dist/
+
+# Local SQLite DB + backup created when running the app (not source).
+*.db
+*.db.bak
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Playwright test output (traces/screenshots), not source.
+test-results/

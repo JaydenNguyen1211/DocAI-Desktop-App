@@ -1,0 +1,287 @@
+/*
+ * Phase 5 (restarted) — design frame E10's folder tree + frame #f10-6's
+ * right-click context menu, verified against
+ * `project/DocAI UI v4 - Electron.dc.html` by an earlier round of this
+ * phase (kept: the design source itself hasn't changed).
+ */
+.mz-ft {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.mz-ft-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 24px;
+}
+
+.mz-ft-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: var(--text-800);
+}
+
+.mz-ft-row:hover {
+  background: var(--surface-3);
+}
+
+.mz-ft-file.on {
+  background: var(--surface-0);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--border-default);
+}
+
+.mz-ft-caret {
+  display: inline-block;
+  width: 10px;
+  color: var(--text-500);
+  transition: transform 0.1s ease;
+  font-size: 10px;
+}
+
+.mz-ft-caret.open {
+  transform: rotate(90deg);
+}
+
+.mz-ft-tile {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--accent-other);
+  flex: none;
+}
+
+.mz-ft-tile[data-doctype='word'] { background: var(--accent-word); }
+.mz-ft-tile[data-doctype='excel'] { background: var(--accent-excel); }
+.mz-ft-tile[data-doctype='ppt'] { background: var(--accent-ppt); }
+.mz-ft-tile[data-doctype='pdf'] { background: var(--accent-pdf); }
+.mz-ft-tile[data-doctype='image'] { background: var(--accent-image); }
+
+.mz-ft-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mz-ft-edit {
+  padding: 2px 8px 6px;
+}
+
+.mz-ft-input {
+  width: 100%;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-500);
+  padding: 0 8px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.mz-ft-error {
+  font-size: 11px;
+  color: var(--error-text);
+  margin-top: 3px;
+}
+
+.mz-ft-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--error-text);
+  font-size: 12px;
+}
+
+.mz-ft-confirm-btn {
+  border: 1px solid var(--border-default);
+  background: var(--surface-0);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.mz-ft-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.mz-ft-menu {
+  position: fixed;
+  z-index: 41;
+  background: var(--surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-floating);
+  padding: 4px;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mz-ft-menu button {
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  color: var(--text-800);
+  cursor: pointer;
+}
+
+.mz-ft-menu button:hover {
+  background: var(--surface-3);
+}
+
+.mz-ft-empty {
+  padding: 12px 6px;
+  font-size: 12.5px;
+  color: var(--text-600);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mz-ft-empty-title {
+  font-weight: 600;
+  color: var(--text-900);
+}
+
+.mz-ft-choose-btn {
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed #a5b4fc;
+  background: #f7f7ff;
+  color: var(--brand-tint-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/*
+ * Phase 5 (restarted) Round 2 — design frame `#f10-4`'s "Tạo file mới"
+ * dialog: a real Word/Excel/PowerPoint kind picker + name field, opened
+ * from frame `#f10-6`'s own "File mới trong {folder}" context-menu item.
+ * The design's own frame also shows a "Người soạn" (assignee) field with a
+ * cost estimate — not reproduced here, disclosed deliberately: that field
+ * only applies to the chat-triggered flow where Mazen auto-assigns a staff
+ * member to a task; a boss creating a blank file directly from the folder
+ * tree has no task/staff object at all in this phase's data model (there's
+ * nothing to assign). "Lưu vào {folder}" is shown read-only rather than a
+ * folder picker, since the right-click that opened this dialog already
+ * fixed the destination folder.
+ */
+.mz-ft-newfile-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.mz-ft-newfile-modal {
+  background: var(--surface-0);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dialog);
+  padding: 20px;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mz-ft-newfile-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-900);
+  margin-bottom: 8px;
+}
+
+.mz-ft-newfile-field-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-600);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 8px 0 4px;
+}
+
+.mz-ft-newfile-kinds {
+  display: flex;
+  gap: 8px;
+}
+
+.mz-ft-newfile-kind {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  padding: 8px;
+  cursor: pointer;
+}
+
+.mz-ft-newfile-kind.on {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 1px var(--brand-500);
+}
+
+.mz-ft-newfile-kind-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--accent-other);
+}
+
+.mz-ft-newfile-kind-tile[data-doctype='word'] { background: var(--accent-word); }
+.mz-ft-newfile-kind-tile[data-doctype='excel'] { background: var(--accent-excel); }
+.mz-ft-newfile-kind-tile[data-doctype='ppt'] { background: var(--accent-ppt); }
+
+.mz-ft-newfile-input {
+  width: 100%;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  padding: 0 10px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.mz-ft-newfile-input:focus {
+  border-color: var(--brand-500);
+}
+
+.mz-ft-newfile-save-label {
+  font-size: 12px;
+  color: var(--text-600);
+  margin-top: 8px;
+}
+
+.mz-ft-newfile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
