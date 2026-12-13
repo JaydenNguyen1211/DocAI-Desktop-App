@@ -1,0 +1,124 @@
+/*
+ * Design tokens — ported from `electron/renderer/css/tokens.css`, which was
+ * already hand-matched to the same design artifact (verified independently
+ * against `project/DocAI UI v4 - Electron.dc.html`'s raw CSS; same numbers).
+ * See docs/IMPLEMENTATION_PLAN.md §1b/§5 for the reuse + design-fidelity
+ * notes this file is built from.
+ */
+:root {
+  --brand-grad: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #c026d3);
+  --brand-500: #4f46e5;
+  --brand-600: #7c3aed;
+  --brand-700: #c026d3;
+
+  --text-900: #0f172a;
+  --text-800: #1e293b;
+  --text-700: #334155;
+  --text-600: #475569;
+  --text-500: #64748b;
+  --text-400: #94a3b8;
+
+  --bg-app: #eef0f5;
+  --bg-app-glow-1: #e6e9ff;
+  --bg-app-glow-2: #f3e8ff;
+  --surface-0: #ffffff;
+  --surface-1: #f8f9fb;
+  --surface-2: #fafbfc;
+  --surface-3: #f1f3f6;
+  --surface-doc-panel: #f3f4f7;
+
+  /* The design uses several near-identical light grays depending on
+   * context — kept distinct rather than collapsed into one
+   * `--color-border` so later phases can tell which one a given component
+   * actually used (see docs/IMPLEMENTATION_PLAN.md §5). */
+  --border-strong: #e1e4ea;
+  --border-default: #e6e8ee;
+  --border-subtle: #eef0f3;
+
+  --success-text: #15803d;
+  --success-bg: #dcfce7;
+  --success-border: #bbf7d0;
+  --warning-text: #78350f;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --error-text: #dc2626;
+  --error-bg: #fee2e2;
+  --info-text: #1d4ed8;
+  --info-bg: #eff6ff;
+
+  --accent-word: #2b5fd9;
+  --accent-excel: #107c41;
+  --accent-ppt: #c2410c;
+  --accent-pdf: #dc2626;
+  --accent-image: #7c3aed;
+  --accent-xml: #0e7490;
+  --accent-other: #64748b;
+  --accent: var(--brand-500);
+
+  --dico-text: #4338ca;
+  --text-on-brand: #ffffff;
+  --brand-tint-bg: #eef2ff;
+  --brand-tint-text: #3730a3;
+  --scrim-bg: rgba(15, 23, 42, 0.32);
+
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* Source Serif 4 is deferred to Phase 5 (document "paper" preview only) —
+   * see docs/IMPLEMENTATION_PLAN.md §5. */
+  --font-doc: 'Source Serif 4', Georgia, serif;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 2px 6px rgba(15, 23, 42, 0.08), 0 12px 24px rgba(15, 23, 42, 0.3);
+  --shadow-lg: 0 3px 10px rgba(15, 23, 42, 0.1), 0 20px 30px rgba(30, 27, 75, 0.4);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(30, 27, 75, 0.25);
+  --shadow-floating: 0 3px 10px rgba(15, 23, 42, 0.1), 0 20px 30px rgba(30, 27, 75, 0.4);
+  --shadow-brand: 0 8px 20px rgba(79, 70, 229, 0.7);
+  --shadow-brand-btn: 0 6px 14px -8px rgba(79, 70, 229, 0.8);
+  --shadow-dialog: 0 30px 70px -20px rgba(15, 23, 42, 0.45);
+
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+  --radius-pill: 999px;
+
+  /* Structural layout tokens (docs/SPEC.md §2 + the design's own CSS). */
+  --sidebar-width: 248px;
+  --titlebar-height: 40px;
+  --content-max-width: 1240px;
+  /*
+   * AI/chat panel width — CORRECTED, Peter→Gwen→Kathy gated cycle Round 1:
+   * this was never actually a spec/design conflict, just a search miss in
+   * an earlier round (full story in docs/IMPLEMENTATION_PLAN.md's Phase 1
+   * design-fidelity notes, flagged by Kathy's UI-fidelity report). The
+   * design's own `.aip { width: 340px; }` (the editor's AI/reasoning
+   * side-panel, in every `.dc.html` file's shared CSS) matches SPEC.md §2's
+   * "panel AI rộng 340px" exactly — `.chat { width: 380px; }` is a
+   * different, unrelated UI slot (the editor's embedded chat-next-to-
+   * document column, Phase 5 territory), not "the" AI panel. 340px below
+   * was already correct by coincidence.
+   */
+  --ai-panel-width: 340px;
+}
+
+[data-doctype='word'] { --accent: var(--accent-word); }
+[data-doctype='excel'] { --accent: var(--accent-excel); }
+[data-doctype='ppt'] { --accent: var(--accent-ppt); }
+[data-doctype='pdf'] { --accent: var(--accent-pdf); }
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font-ui);
+  color: var(--text-900);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(600px circle at 0% 0%, var(--bg-app-glow-1), transparent 60%),
+    radial-gradient(600px circle at 100% 0%, var(--bg-app-glow-2), transparent 60%);
+  background-attachment: fixed;
+}

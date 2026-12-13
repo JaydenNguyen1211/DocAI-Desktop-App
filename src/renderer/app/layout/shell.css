@@ -1,0 +1,149 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Custom tab-strip titlebar region — the window is frameless
+ * (`titleBarStyle: 'hidden'`), so this element is the OS-drag handle, and
+ * `webPreferences.titleBarOverlay` (see `window-config.ts`) paints the real
+ * minimize/maximize/close buttons into its right edge. See `Shell.tsx`'s own
+ * doc comment for the tab-strip markup this holds (Kathy's Round 1
+ * UI-fidelity gap #1). */
+.shell-titlebar {
+  height: var(--titlebar-height);
+  flex: 0 0 auto;
+  background: #eceef3;
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 8px;
+}
+
+.shell-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.shell-tabs-brand {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin-right: 2px;
+}
+
+.shell-tab {
+  -webkit-app-region: no-drag;
+  height: 33px;
+  margin-bottom: -1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-600);
+  border-radius: 9px 9px 0 0;
+  max-width: 230px;
+}
+
+.shell-tab-on {
+  background: var(--surface-0);
+  color: var(--text-900);
+  font-weight: 500;
+  box-shadow: 0 -1px 0 var(--border-strong), 1px 0 0 var(--border-strong), -1px 0 0 var(--border-strong);
+}
+
+.shell-tab-label {
+  /* Reset the `<h1>` user-agent defaults — see `Shell.tsx`'s own doc
+   * comment for why this is a real heading element, not a `<span>`. */
+  margin: 0;
+  font: inherit;
+  font-weight: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-tab-x {
+  color: var(--text-500);
+  display: flex;
+  cursor: default;
+}
+
+.shell-tab-add {
+  -webkit-app-region: no-drag;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 3px 2px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-600);
+  border: none;
+  background: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.shell-titlebar-right {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 4px;
+  /* Reserves room for `titleBarOverlay`'s OS-drawn minimize/maximize/close
+   * buttons so the gear icon never sits underneath them. */
+  padding-right: 140px;
+}
+
+.shell-cap-btn {
+  width: 36px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-700);
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.shell-cap-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.shell-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.shell-sidebar {
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-default);
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.shell-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--surface-0);
+  overflow-y: auto;
+}
+
+.shell-ai-panel {
+  flex: 0 0 var(--ai-panel-width);
+  width: var(--ai-panel-width);
+  border-left: 1px solid var(--border-default);
+  background: var(--surface-0);
+  overflow-y: auto;
+}

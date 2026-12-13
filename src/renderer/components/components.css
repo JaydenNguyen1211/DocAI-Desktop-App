@@ -1,0 +1,205 @@
+/*
+ * Shared avatar/provider-chip/glossary-tooltip styles used across the
+ * Phase 3 chat/team/kho screens — factored out here (rather than duplicated
+ * per-screen CSS file) since all three screens draw the same avatar/chip
+ * language from the design (`.av`/`.schip`/`.sch` in
+ * `project/Mazentas - Đội nhân viên AI.dc.html` and
+ * `project/Mazentas - Kho nhân viên.dc.html`).
+ */
+.mz-avatar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  border-radius: var(--radius-md);
+}
+.mz-avatar-sm { width: 24px; height: 24px; border-radius: 7px; font-size: 10px; }
+.mz-avatar-md { width: 34px; height: 34px; border-radius: 10px; font-size: 13px; }
+.mz-avatar-lg { width: 52px; height: 52px; border-radius: 15px; font-size: 18px; }
+
+.mz-avatar-ai-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--brand-tint-text);
+  background: var(--brand-tint-bg);
+  border: 1.5px solid #fff;
+  border-radius: 5px;
+  padding: 0 3px;
+  line-height: 13px;
+  letter-spacing: 0.02em;
+}
+
+.mz-provider-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-700);
+  white-space: nowrap;
+}
+
+/* Design's `.stars`/`.stars .off` — skill-rating stars next to every
+ * `.schip` (see `ProviderChip.tsx`'s own doc comment). */
+.mz-stars {
+  color: #f59e0b;
+  letter-spacing: 1px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mz-stars-off {
+  color: #cbd5e1;
+}
+
+.mz-provider-chip-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.mz-glossary {
+  position: relative;
+  display: inline-flex;
+}
+
+.mz-glossary-trigger {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-0);
+  color: var(--text-500);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mz-glossary-popover {
+  position: absolute;
+  z-index: 20;
+  top: 20px;
+  left: 0;
+  width: 220px;
+  background: var(--text-900);
+  color: #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: var(--shadow-floating);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mz-glossary-popover b {
+  color: #fff;
+}
+
+/* Generic button used across chat/team/kho screens — the design's `.btn`
+ * class, same shape in every frame that uses it. */
+.mz-btn {
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-0);
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-900);
+}
+
+.mz-btn-pri {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: #fff;
+}
+
+.mz-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* `SendButton` — the design's round gradient up-arrow send button (`.send`
+ * in every `.dc.html` composer). Shared between Home's composer and the
+ * chat/DM composer so both use the exact same markup instead of one having
+ * the icon button and the other a plain text "Gửi" label (Kathy's gated
+ * UI-fidelity cycle, Round 1 rescore report, gap #3). */
+.mz-send-btn {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-grad);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-brand-btn);
+  flex: none;
+}
+
+.mz-send-btn.off,
+.mz-send-btn:disabled {
+  background: var(--border-strong);
+  color: var(--text-500);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* `AttachButton` — the design's icon-only "+" attach button (`.cbtn` in
+ * every `.dc.html` composer). Shared between Home's composer and the
+ * chat/DM composer so both use the exact same icon-only markup instead of
+ * one being icon-only and the other a plain text "Đính kèm" label (Kathy's
+ * gated UI-fidelity cycle, Round 2 rescore report, item 4). Ported from
+ * Home's own former `.mz-home-cbtn` rule (size/radius/border unchanged). */
+.mz-attach-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-0);
+  color: var(--text-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: not-allowed;
+  flex: none;
+}
+
+.mz-attach-btn:disabled {
+  opacity: 0.6;
+}
+
+/* `BrandMark` — see that component's own doc comment. */
+.mz-brand-mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-grad);
+}
+
+.mz-brand-mark-shadow {
+  box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.6);
+}

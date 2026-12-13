@@ -1,0 +1,532 @@
+/*
+ * Ported from the design's `.chat-h`/`.msgs`/`.cm`/`.bub`/`.composer`/
+ * `.mention` classes (`project/DocAI UI v4 - Electron.dc.html` E4–E6,
+ * `project/Mazentas - Đội nhân viên AI.dc.html` S1–S3) onto tokens.css
+ * variables.
+ */
+.mz-chat-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.mz-chat-screen-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.mz-chat-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mz-chat-header {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mz-chat-header-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.mz-chat-header-sub {
+  font-size: 11.5px;
+  color: var(--text-600);
+}
+
+.mz-hash {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--brand-tint-bg);
+  color: var(--brand-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  flex: none;
+}
+
+.mz-msgs {
+  flex: 1;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.mz-chat-empty {
+  color: var(--text-500);
+  font-size: 12.5px;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.mz-sysline {
+  align-self: center;
+  font-size: 11.5px;
+  color: var(--text-600);
+  background: var(--surface-3);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+}
+
+/* Round 11 — the "· E7 Kết quả tổng hợp" back-link inside `.mz-sysline`'s
+ * "Mở từ 'Yêu cầu sửa'" banner. A `<button>`, not the design's own bare
+ * `<a href="#scrE7">` (this is a real single-page app with no in-document
+ * anchor to jump to — `ChatScreen.onNavigateToMessage` does the equivalent
+ * work), styled to read as the same kind of plain inline link: the design's
+ * own global `a { color: #4338CA; text-decoration: none; }` rule (read
+ * directly from `project/DocAI UI v4 - Electron.dc.html`'s `<style>` block,
+ * line 20 — this particular link has no other class/style overriding it),
+ * not a semantic token (no existing token maps to this exact indigo). */
+.mz-sysline-link {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: inherit;
+  color: #4338ca;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mz-sysline-link:hover {
+  text-decoration: underline;
+}
+
+/* Round 11 — transient highlight for the message the back-link scrolls to,
+ * cleared after 2s by `ChatScreen`'s own effect. No design frame shows this
+ * exact transition (the design is static HTML, it can't show a transient
+ * state) — reuses the existing `--brand-tint-bg` token already used
+ * elsewhere in this file for "this is related to the current flow"
+ * emphasis (e.g. `.mz-cm-me .mz-bub`), not a new ad hoc color. */
+.mz-msg-highlight {
+  animation: mz-msg-highlight-flash 2s ease-out;
+}
+
+@keyframes mz-msg-highlight-flash {
+  0% {
+    background: var(--brand-tint-bg);
+    border-radius: var(--radius-md);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.mz-cm {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.mz-cm-me {
+  flex-direction: row-reverse;
+}
+
+.mz-cm-bd {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mz-cm-me .mz-cm-bd {
+  align-items: flex-end;
+}
+
+.mz-cm-who {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.mz-bub {
+  background: var(--surface-3);
+  border-radius: 14px 14px 14px 4px;
+  padding: 8px 12px;
+  max-width: 92%;
+}
+
+.mz-cm-me .mz-bub {
+  background: var(--brand-tint-bg);
+  border-radius: 14px 14px 4px 14px;
+}
+
+.mz-mention {
+  /* Design's own `.mention` rule (`project/DocAI UI v4 - Electron.dc.html`'s
+   * style block) is `color: #4338CA; background: #E0E7FF;` — a distinct,
+   * slightly brighter indigo than `--brand-tint-text` (#3730a3), which this
+   * previously (wrongly) reused. Inlined literally, matching this file's
+   * existing convention for one-off design colors with no matching semantic
+   * token (see the sibling `background: #e0e7ff` line below, already
+   * literal). Kathy's Round 7 UI-fidelity report caught this mismatch. */
+  color: #4338ca;
+  background: #e0e7ff;
+  border-radius: 5px;
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.mz-kho-suggestions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mz-kho-suggestion-card {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-0);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mz-kho-suggestion-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mz-kho-suggestion-name {
+  font-weight: 650;
+  font-size: 13px;
+}
+
+.mz-chat-in {
+  flex: none;
+  padding: 12px 18px 16px;
+  position: relative;
+}
+
+.mz-mention-suggest {
+  position: absolute;
+  bottom: 100%;
+  left: 18px;
+  right: 18px;
+  background: var(--surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-floating);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mz-mention-suggest button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.mz-mention-suggest button:hover {
+  background: var(--surface-3);
+}
+
+.mz-composer {
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-0);
+  padding: 10px 10px 8px 12px;
+}
+
+.mz-composer-input {
+  border: none;
+  outline: none;
+  resize: none;
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  min-height: 22px;
+  background: transparent;
+}
+
+.mz-composer-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Round 9 — design frame f13-1's own `.ctx`/hint-text rules
+ * (`project/DocAI UI v4 - Electron.dc.html`'s style block), reproduced
+ * literally rather than re-derived: the ctx chip sits above the textarea,
+ * the hint sits inline in the control row between the attach button and
+ * the (auto-margined) send button — see `ChatScreen.tsx`'s own comment on
+ * why both are gated behind `revisionActive`. */
+.mz-composer-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 8px;
+  background: #f4f5f8;
+  border: 1px solid #e6e8ee;
+  font-size: 12px;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.mz-composer-hint {
+  font-size: 11.5px;
+  color: var(--text-500);
+  margin-left: 4px;
+}
+
+/* Round 10 — the ctx chip's own small file-type icon badge, design frame
+ * f13-1's `<span class="ft w sm">W</span>` (icon+text, not text alone —
+ * Kathy's Round 9 rescore live screenshot). Same shape as
+ * `.mz-review-file-icon` (`ReviewCard`'s own badge) scaled down to fit the
+ * chip's 12px text. */
+.mz-composer-ctx-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 8.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* Attach button is now `AttachButton`'s shared `.mz-attach-btn`
+ * (components.css) — see that component's own doc comment. `.mz-cbtn`
+ * itself is no longer rendered (Round 3, Kathy's gated cycle item 4).
+ * Send button is now the shared `SendButton` component's `.mz-send-btn`
+ * (components.css) — see that component's own doc comment. */
+
+/* Phase 4 — design frame E7's result card ("Xong N việc, M việc chờ sếp
+ * duyệt", `project/screenshots2/flow6_full.png`): a Việc/Người làm/Kết
+ * quả/Chi phí table plus a file-chip row per touched file. Rebuilt per
+ * Kathy's Round 1 UI-fidelity report (gap #5) — see `ReviewCard.tsx`'s own
+ * doc comment for why this is a CSS-grid "table" (one `.mz-review-row` per
+ * task, same as before this round) rather than a literal `<table>`. */
+.mz-review-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-0);
+  overflow: hidden;
+  max-width: 520px;
+  width: 100%;
+}
+
+.mz-review-table-head {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr 0.8fr;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-600);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.mz-review-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.mz-review-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mz-review-row:last-child {
+  border-bottom: none;
+}
+
+.mz-review-row-pending {
+  background: var(--warning-bg);
+}
+
+.mz-review-row-pending .mz-review-row-result {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.mz-review-row-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr 0.8fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+}
+
+.mz-review-row-title {
+  font-weight: 600;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mz-review-row-assignee,
+.mz-review-row-result {
+  color: var(--text-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mz-review-row-cost {
+  color: var(--text-600);
+  font-size: 11.5px;
+}
+
+.mz-review-row-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-1);
+  border-radius: var(--radius-md);
+  padding: 7px 9px;
+}
+
+.mz-review-file-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 9.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.mz-review-file-tx {
+  flex: 1;
+  min-width: 0;
+}
+
+.mz-review-file-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mz-review-file-sub {
+  font-size: 11px;
+  color: var(--text-600);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mz-review-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* Staff profile panel — design frame S3's right-side aside. */
+.mz-profile-panel {
+  width: 300px;
+  flex: none;
+  border-left: 1px solid var(--border-default);
+  background: var(--surface-0);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.mz-profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.mz-profile-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mz-profile-role {
+  font-size: 12px;
+  color: var(--text-600);
+}
+
+.mz-profile-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mz-profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.mz-profile-row > span:first-child {
+  color: var(--text-500);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mz-mono {
+  font-family: var(--font-mono);
+}
+
+.mz-profile-notebook {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mz-profile-notebook-empty,
+.mz-profile-notebook-entry {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 7px 9px;
+  background: var(--surface-1);
+  border-radius: 8px;
+}

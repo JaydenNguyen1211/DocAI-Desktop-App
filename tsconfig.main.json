@@ -1,0 +1,36 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "noEmit": true,
+    "paths": {
+      "@shared/*": ["./src/shared/*"],
+      "@genoffice/zip-gate": ["./src/main/vendor/genoffice/dist/zip-gate/src/index.d.ts"],
+      "@genoffice/docx-engine": ["./src/main/vendor/genoffice/dist/docx-engine/src/index.d.ts"],
+      "@genoffice/docx-engine/*": ["./src/main/vendor/genoffice/dist/docx-engine/src/*"],
+      "@genoffice/pptx-engine": ["./src/main/vendor/genoffice/dist/pptx-engine/src/index.d.ts"],
+      "@genoffice/pptx-engine/*": ["./src/main/vendor/genoffice/dist/pptx-engine/src/*"],
+      "@genoffice/xlsx-gateway/*": ["./src/main/vendor/genoffice/dist/xlsx-gateway/src/*"],
+      "@genoffice/pdf2docx": ["./src/main/vendor/genoffice/dist/pdf2docx/src/index.d.ts"],
+      "@genoffice/font-metrics": ["./src/main/vendor/genoffice/dist/font-metrics/src/index.d.ts"]
+    }
+  },
+  "include": [
+    "./src/main/**/*.ts",
+    "./src/preload/**/*.ts",
+    "./src/shared/**/*.ts",
+    "./src/db/**/*.ts",
+    "tests/unit/**/*.ts",
+    "forge.config.ts",
+    "vite.main.config.ts",
+    "vite.preload.config.ts",
+    "vite.renderer.config.ts",
+    "drizzle.config.ts"
+  ],
+  "exclude": [
+    "./src/main/vendor/genoffice/**"
+  ]
+}
